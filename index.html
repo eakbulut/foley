@@ -54,7 +54,7 @@
   --rule:#DADAD6;           /* gutters inside instruments (canvas grids)          */
   --yellow:#FFE01B;         /* process yellow: the page's signal colour          */
   --yellow-deep:#F5C800;
-  --cyan:#0EA5D9;
+  --cyan:#006E99;
   --magenta:#E0137F;
   --night:#121212;          /* night panels: code                                */
   --night-ink:#F4F4F0;
@@ -110,9 +110,17 @@ kbd,code,pre{font-family:var(--mono)}
 .top-nav a{font-weight:700;font-size:15px;text-decoration:none;padding:8px 11px;border-radius:8px;white-space:nowrap}
 .top-nav a:hover{background:var(--yellow)}
 .top-nav .gh{display:flex;align-items:center;gap:7px;border:2px solid var(--ink);margin-left:6px;padding:6px 11px}
-.menu-btn{display:none;margin-left:auto;background:var(--paper);border:2px solid var(--ink);border-radius:8px;width:44px;height:40px;align-items:center;justify-content:center}
+.mute-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 11px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:700;font-size:14px;white-space:nowrap;flex:none}
+.mute-btn:hover{background:var(--yellow)}
+.mute-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.mute-btn[aria-pressed="true"]:hover{background:var(--ink)}
+.mute-btn .ic-off{display:none}
+.mute-btn[aria-pressed="true"] .ic-on{display:none}
+.mute-btn[aria-pressed="true"] .ic-off{display:block}
+.menu-btn{display:none;margin-left:0;background:var(--paper);border:2px solid var(--ink);border-radius:8px;width:44px;height:40px;align-items:center;justify-content:center;flex:none}
 @media (max-width:1040px){ .nav-agents{display:none!important} }
 @media (max-width:920px){
+  .mute-btn{margin-left:auto;height:40px}
   .menu-btn{display:flex}
   .top-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);border-bottom:var(--line) solid var(--ink);padding:8px 16px 16px}
   .top-nav.open{display:flex}
@@ -120,6 +128,12 @@ kbd,code,pre{font-family:var(--mono)}
   .top-nav .nav-agents{display:block!important}
   .top-nav .gh{margin:8px 0 0;justify-content:center}
 }
+
+/* shared link notice */
+.link-notice{margin-top:var(--gut);padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.link-notice[hidden]{display:none}
+.link-notice .notice-msg{font-size:15px;font-weight:700;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.link-notice .notice-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
 
 /* ============ splash ============ */
 .splash{margin-top:var(--gut);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gut)}
@@ -176,6 +190,11 @@ h1 .lit{display:block;--fc:var(--yellow);font-size:1.08em}
 .quotes-track{display:flex;gap:28px;width:max-content;animation:marquee 70s linear infinite}
 .quotes:hover .quotes-track{animation-play-state:paused}
 @keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .quotes{overflow-x:auto;padding:20px 18px 18px;scrollbar-width:thin}
+  .quotes-track{animation:none}
+  .quotes-track .quote[aria-hidden="true"]{display:none}
+}
 .quote{width:300px;display:flex;flex-direction:column;gap:14px}
 .quote q{position:relative;display:block;font-family:var(--hand);font-size:18px;line-height:1.25;background:var(--paper);border:2.5px solid var(--ink);border-radius:26px;padding:14px 18px;quotes:none}
 .quote q::before,.quote q::after{content:"";position:absolute;left:34px;bottom:-16px;width:22px;height:16px;background:var(--ink);clip-path:polygon(0 0,100% 0,10% 100%)}
@@ -198,13 +217,15 @@ h3{font-family:var(--sfx);font-weight:400;font-size:28px;letter-spacing:.02em;li
 .cat-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
 .cat-name{font-family:var(--sfx);font-size:28px;line-height:1;letter-spacing:.03em}
 .cat-desc{font-family:var(--hand);font-size:16px;line-height:1.2;color:var(--ink-soft);margin-top:auto}
-.chip{position:relative;min-width:0;border:var(--line) solid var(--ink);background:var(--paper);padding:12px 12px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:background-color .2s}
+.chip{position:relative;min-width:0;border:var(--line) solid var(--ink);background:var(--paper);display:flex;flex-direction:column;transition:background-color .2s}
 .chip:hover{background:var(--dots) 0 0/7px 7px,var(--paper)}
+.chip-play{flex:1;width:100%;min-width:0;border:0;background:none;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer}
+.chip-play:focus-visible{outline-offset:4px}
 .chip kbd{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;min-width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:6px;background:var(--paper)}
 .chip .nm{font-family:var(--sfx);font-size:34px;line-height:1;letter-spacing:.03em;margin-top:30px;transition:transform .2s cubic-bezier(.16,1,.3,1);transform-origin:0 100%}
 .chip .env{width:100%;height:28px;display:block}
 .chip .ds{font-size:13.5px;line-height:1.35;color:var(--ink-soft);margin-top:auto}
-.chip .dl{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;border:2px solid transparent;border-radius:7px;background:none}
+.chip .dl{position:absolute;top:8px;right:8px;z-index:1;width:32px;height:32px;display:grid;place-items:center;border:2px solid transparent;border-radius:7px;background:none}
 .chip .dl:hover{border-color:var(--ink);background:var(--yellow)}
 .chip .dl.busy{animation:pulse .8s infinite}
 @keyframes pulse{50%{opacity:.35}}
@@ -224,8 +245,18 @@ h3{font-family:var(--sfx);font-weight:400;font-size:28px;letter-spacing:.02em;li
 .insp-bottom .knob:last-child{border-right:0}
 .knob{display:flex;flex-direction:column;gap:9px;min-width:0}
 .knob label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
-.knob output{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:600;background:var(--yellow);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
+.knob-head{display:flex;align-items:center;gap:8px}
+.knob-head label{flex:1;min-width:0}
+.knob output,.knob-head output{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:600;background:var(--yellow);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
+.knob.is-disabled{opacity:.65}
+.knob.is-disabled input[type=range],.knob.is-disabled button{cursor:not-allowed}
 .knob .sub{font-family:var(--hand);font-size:16px;color:var(--ink-soft);line-height:1.2}
+.undo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border:2px solid var(--ink);background:var(--yellow);font-size:14.5px;font-weight:700}
+.undo-bar[hidden]{display:none}
+.undo-bar > span:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.undo-bar .undo-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+#theme-undo{margin-top:var(--gut)}
+#set-undo{margin-top:12px}
 .seg{display:inline-flex;flex-wrap:wrap;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--paper);align-self:flex-start;max-width:100%}
 .seg button{border:0;background:none;padding:9px 14px;font-weight:700;font-size:14.5px;border-right:2px solid var(--ink)}
 .seg button:last-child{border-right:0}
@@ -261,8 +292,8 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--yellow)}
 .save-btn.done{background:var(--c-feedback);color:var(--paper)}
 .switch{width:60px;height:34px;border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);position:relative;transition:background-color .15s}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:var(--ink);transition:transform .2s cubic-bezier(.2,.9,.3,1)}
-.switch[aria-pressed="true"]{background:var(--c-toggle)}
-.switch[aria-pressed="true"]::after{transform:translateX(26px);background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.switch[aria-checked="true"]{background:var(--c-toggle)}
+.switch[aria-checked="true"]::after{transform:translateX(26px);background:var(--paper);box-shadow:inset 0 0 0 2.5px var(--ink)}
 .type-input{width:100%;border:2.5px solid var(--ink);border-radius:10px;padding:11px 12px;font-size:15px;background:var(--paper)}
 .type-input::placeholder{color:var(--ink-faint)}
 .notif-stack{display:flex;flex-direction:column;gap:8px;width:100%}
@@ -298,6 +329,15 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--yellow)}
 .dz-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .dz-set{margin-top:20px;border-top:2px solid var(--ink);padding-top:18px}
 .dz-set .dz-row{margin-bottom:0}
+.dz-name-input{height:38px;flex:1 1 150px;min-width:0;border:2px solid var(--ink);border-radius:8px;padding:0 11px;font-size:14px;font-weight:700;background:var(--paper)}
+.dz-name-input::placeholder{color:var(--ink-faint);font-weight:400}
+.dz-overrides{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dz-overrides[hidden]{display:none}
+.dz-ov{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--paper)}
+.dz-ov button{border:0;background:none;padding:5px 9px;font-size:13.5px;font-weight:700;line-height:1.1}
+.dz-ov button:hover{background:var(--yellow)}
+.dz-ov .dz-ov-rm{border-left:2px solid var(--ink);padding:5px 8px;color:var(--err)}
+.dz-ov .dz-ov-rm:hover{background:var(--err);color:var(--paper)}
 .dz-note{margin-top:18px}
 
 /* ============ get started ============ */
@@ -382,6 +422,8 @@ footer.site{margin-top:var(--gut);border-top:var(--line) solid var(--ink);paddin
   .wrap{padding:0 12px}
   .top-in{height:60px;gap:10px}
   .logo{font-size:32px}
+  .mute-btn{width:44px;padding:0}
+  .mute-btn .mute-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .splash-copy{padding:26px 20px 24px}
   .lede{font-size:17px}
   .install{font-size:13px;padding-left:12px}
@@ -427,6 +469,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub
       </a>
     </nav>
+    <button class="mute-btn" id="top-mute" type="button" aria-pressed="false" title="Mute all sounds">
+      <svg class="ic-on" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h2.8L9 3v10L5.3 10H2.5z"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.2 6.2 0 0 1 0 9"/></svg>
+      <svg class="ic-off" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6h2.8L9 3v10L5.3 10H2.5z"/><path d="M11.5 5.5l3 5M14.5 5.5l-3 5"/></svg>
+      <span class="mute-lbl">Mute</span>
+    </button>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="top-nav">
       <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>
     </button>
@@ -434,6 +481,15 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 </header>
 
 <main class="wrap">
+
+  <div class="panel link-notice" id="link-notice" role="status" aria-live="polite" hidden>
+    <span class="cap" id="link-notice-tag"></span>
+    <span class="notice-msg" id="link-notice-msg"></span>
+    <span class="notice-actions">
+      <a class="btn btn-sm" id="link-notice-go" href="#designer">Open in Designer</a>
+      <button class="btn btn-sm" id="link-notice-dismiss" type="button">Dismiss</button>
+    </span>
+  </div>
 
   <!-- ============ SPLASH ============ -->
   <section class="splash" aria-labelledby="hero-title">
@@ -445,27 +501,27 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <a class="btn btn-primary" href="#start" data-foley-click="complete">Get started</a>
         <button class="btn" id="tour-btn"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg> Play the tour</button>
       </div>
-      <span class="cap hint-audio" id="audio-hint">Click anywhere once to unlock audio.</span>
+      <span class="cap hint-audio" id="audio-hint" aria-live="polite">Click anywhere once to unlock audio.</span>
     </div>
 
-    <div class="panel stage" id="stage" data-cue="thock" aria-hidden="true">
-      <span class="cap stage-cap" id="stage-cap">press a cue, any cue</span>
-      <svg class="stage-burst" viewBox="-8 -2 216 124" preserveAspectRatio="none"><polygon points="204.9,60.0 175.6,66.4 193.3,76.2 155.8,75.1 176.8,89.2 156.6,89.0 165.7,104.8 134.5,91.7 143.3,116.1 120.2,100.7 113.4,115.3 100.0,99.9 86.8,114.3 80.9,98.5 57.3,115.4 61.4,95.6 33.0,105.7 51.6,84.8 22.4,89.5 32.1,78.4 8.8,75.8 39.2,65.2 -4.5,60.0 24.4,53.6 4.5,43.4 44.7,45.1 23.3,30.8 42.6,30.6 35.8,16.2 66.4,29.1 56.5,3.6 79.2,18.2 86.3,3.5 100.0,21.4 113.0,6.4 119.7,20.2 142.0,5.6 137.4,25.6 168.0,13.6 149.9,34.4 178.8,30.0 166.3,42.1 189.4,44.5 162.1,54.7"/></svg>
-      <span class="stage-word sfx" id="stage-word" style="--len:6">THOCK!</span>
-      <div class="hero-pills">
-        <button class="hero-pill" data-cue="chime" style="--pc:var(--c-notify);--r:-3deg">chime</button>
-        <button class="hero-pill" data-cue="thock" style="--pc:var(--c-press);--r:2deg">thock</button>
-        <button class="hero-pill" data-cue="success" style="--pc:var(--c-feedback);--r:-1deg">success</button>
-        <button class="hero-pill" data-cue="swoosh" style="--pc:var(--c-motion);--r:3deg">swoosh</button>
-        <button class="hero-pill" data-cue="sparkle" style="--pc:var(--c-state);--r:-2deg">sparkle</button>
-        <span class="hero-pill-hint"><svg viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 12C24 15 12 15 4 7M4 7l1 7M4 7l7-1"/></svg>go on, press one</span>
+    <div class="panel stage" id="stage" data-cue="thock">
+      <span class="cap stage-cap" id="stage-cap" aria-hidden="true">press a cue, any cue</span>
+      <svg class="stage-burst" viewBox="-8 -2 216 124" preserveAspectRatio="none" aria-hidden="true"><polygon points="204.9,60.0 175.6,66.4 193.3,76.2 155.8,75.1 176.8,89.2 156.6,89.0 165.7,104.8 134.5,91.7 143.3,116.1 120.2,100.7 113.4,115.3 100.0,99.9 86.8,114.3 80.9,98.5 57.3,115.4 61.4,95.6 33.0,105.7 51.6,84.8 22.4,89.5 32.1,78.4 8.8,75.8 39.2,65.2 -4.5,60.0 24.4,53.6 4.5,43.4 44.7,45.1 23.3,30.8 42.6,30.6 35.8,16.2 66.4,29.1 56.5,3.6 79.2,18.2 86.3,3.5 100.0,21.4 113.0,6.4 119.7,20.2 142.0,5.6 137.4,25.6 168.0,13.6 149.9,34.4 178.8,30.0 166.3,42.1 189.4,44.5 162.1,54.7"/></svg>
+      <span class="stage-word sfx" id="stage-word" style="--len:6" aria-hidden="true">THOCK!</span>
+      <div class="hero-pills" role="group" aria-label="Try a cue">
+        <button class="hero-pill" type="button" data-cue="chime" style="--pc:var(--c-notify);--r:-3deg">chime</button>
+        <button class="hero-pill" type="button" data-cue="thock" style="--pc:var(--c-press);--r:2deg">thock</button>
+        <button class="hero-pill" type="button" data-cue="success" style="--pc:var(--c-feedback);--r:-1deg">success</button>
+        <button class="hero-pill" type="button" data-cue="swoosh" style="--pc:var(--c-motion);--r:3deg">swoosh</button>
+        <button class="hero-pill" type="button" data-cue="sparkle" style="--pc:var(--c-state);--r:-2deg">sparkle</button>
+        <span class="hero-pill-hint" aria-hidden="true"><svg viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 12C24 15 12 15 4 7M4 7l1 7M4 7l7-1"/></svg>go on, press one</span>
       </div>
     </div>
   </section>
 
   <section class="letters" aria-label="Fictional testimonials, for fun">
     <div class="panel letters-cap"><b>Letters page</b><span>All letters 100% synthesized, like everything else on this page.</span></div>
-    <div class="panel quotes">
+    <div class="panel quotes" id="quotes-panel">
       <div class="quotes-track">
         <figure class="quote"><q>I removed the entire visual UI. The app is sound only now. Revenue tripled.</q><figcaption class="who">a founder who has gone too far</figcaption></figure>
         <figure class="quote"><q>We A/B tested ‘thock’. The B group unionized.</q><figcaption class="who">a growth lead, under oath</figcaption></figure>
@@ -506,9 +562,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <span class="sub">Reshapes all 28 cues at once. Exports follow.</span>
         </div>
         <div class="insp-toggles">
-          <button class="pill-toggle" id="hover-toggle" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Play cues on hover</button>
-          <button class="pill-toggle" id="localize-toggle" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Pan cues to where they sit</button>
-          <button class="pill-toggle" id="mute-toggle" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Mute everything</button>
+          <button class="pill-toggle" id="hover-toggle" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Play cues on hover</button>
+          <button class="pill-toggle" id="localize-toggle" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Pan cues to where they sit</button>
+          <button class="pill-toggle" id="shortcuts-toggle" type="button" aria-pressed="true"><span class="sw" aria-hidden="true"></span>Keyboard shortcuts</button>
+          <button class="pill-toggle" id="mute-toggle" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Mute everything</button>
         </div>
       </div>
       <div class="insp-bottom">
@@ -530,6 +587,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </div>
 
+    <div class="undo-bar" id="theme-undo" role="status" aria-live="polite" hidden>
+      <span id="theme-undo-msg"></span>
+      <span class="undo-actions">
+        <button class="btn btn-sm" id="theme-undo-btn" type="button">Undo</button>
+        <button class="btn btn-sm" id="theme-undo-dismiss" type="button">Dismiss</button>
+      </span>
+    </div>
+
     <div class="board-tools">
       <button class="btn btn-sm" id="export-all"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Download all 28 (.zip)</button>
       <button class="btn btn-sm" id="export-sprite" title="One WAV with all 28 cues plus a JSON offset map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Audio sprite</button>
@@ -540,7 +605,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <label for="midi-cue">MIDI in</label>
       <select class="dz-seed" id="midi-cue" title="The cue your keyboard plays, chromatically"></select>
       <button class="btn btn-sm" id="midi-connect">Connect a device</button>
-      <span class="mini-status" id="midi-status">plug in a keyboard or pads; middle C plays the cue as tuned</span>
+      <span class="mini-status" id="midi-status" aria-live="polite">plug in a keyboard or pads; middle C plays the cue as tuned</span>
     </div>
   </section>
 
@@ -556,8 +621,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <h3>Two-part press</h3>
         <p>Down and up are different sounds, so a click feels like a mechanism. Hold it: the release waits for you.</p>
         <div class="demo-stage">
-          <button class="save-btn" id="save-btn">Save changes</button>
-          <span class="mini-status" id="save-status">autosave off</span>
+          <button class="save-btn" id="save-btn" type="button" data-foley-press data-foley-release>Save changes</button>
+          <span class="mini-status" id="save-status" aria-live="polite">autosave off</span>
         </div>
         <span class="attr">data-foley-press · data-foley-release</span>
       </div>
@@ -566,8 +631,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <h3>Toggle</h3>
         <p>A click and a clack. On and off are siblings, not twins, so you hear the state without looking.</p>
         <div class="demo-stage">
-          <button class="switch" id="demo-switch" role="switch" aria-pressed="false" aria-label="Notifications"></button>
-          <span class="mini-status" id="switch-status">notifications off</span>
+          <button class="switch" id="demo-switch" type="button" role="switch" aria-checked="false" aria-label="Notifications" data-foley-toggle></button>
+          <span class="mini-status" id="switch-status" aria-live="polite">notifications off</span>
         </div>
         <span class="attr">data-foley-toggle</span>
       </div>
@@ -577,9 +642,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <p>A grain of feedback as the pointer crosses each option. Turn on “play cues on hover” above to hear it.</p>
         <div class="demo-stage">
           <div class="seg" id="demo-seg" role="group" aria-label="View">
-            <button aria-pressed="true">Day</button>
-            <button aria-pressed="false">Week</button>
-            <button aria-pressed="false">Month</button>
+            <button type="button" aria-pressed="true" data-foley-hover="tick">Day</button>
+            <button type="button" aria-pressed="false" data-foley-hover="tick">Week</button>
+            <button type="button" aria-pressed="false" data-foley-hover="tick">Month</button>
           </div>
         </div>
         <span class="attr">data-foley-hover="tick"</span>
@@ -589,7 +654,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <h3>Typing</h3>
         <p>A soft mechanical thock per keystroke and a flourish on Enter. Try writing a sentence.</p>
         <div class="demo-stage">
-          <input class="type-input" id="demo-type" type="text" placeholder="Type here, press Enter…" autocomplete="off" aria-label="Typing demo">
+          <input class="type-input" id="demo-type" type="text" placeholder="Type here, press Enter…" autocomplete="off" aria-label="Typing demo" data-foley-type="thock">
         </div>
         <span class="attr">data-foley-type="thock"</span>
       </div>
@@ -612,7 +677,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <p>Ticks while the work happens, a rise as it finishes, then the arrival chord. Start an upload.</p>
         <div class="demo-stage">
           <div class="upload-zone" id="upload-zone" role="button" tabindex="0">
-            <span id="upload-label">Drop a file · or click to simulate</span>
+            <span id="upload-label" aria-live="polite">Drop a file · or click to simulate</span>
             <div class="bar"><i id="upload-bar"></i></div>
           </div>
         </div>
@@ -625,7 +690,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <div class="demo-stage">
           <div class="stepper">
             <button id="step-down" aria-label="Fewer">−</button>
-            <span class="val" id="step-val">2</span>
+            <span class="val" id="step-val" aria-live="polite" aria-atomic="true">2</span>
             <button id="step-up" aria-label="More">+</button>
           </div>
           <span class="mini-status">seats (1–8)</span>
@@ -686,18 +751,31 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             <input type="file" id="dz-file" accept=".json,application/json" hidden>
           </div>
           <div class="dz-set">
-            <div class="dz-row"><label>Sound set</label><span class="mini-status" id="set-status">no overrides yet</span></div>
+            <div class="dz-row">
+              <label for="set-name">Sound set</label>
+              <input type="text" class="dz-name-input" id="set-name" maxlength="40" placeholder="my-app" autocomplete="off">
+              <span class="mini-status" id="set-status" aria-live="polite">no overrides yet</span>
+            </div>
+            <div class="dz-overrides" id="set-overrides" aria-label="Active cue overrides" hidden></div>
             <div class="dz-actions">
               <select class="dz-seed" id="set-cue" title="Which cue this design replaces site-wide" aria-label="Cue to replace"></select>
-              <button class="btn btn-sm" id="set-apply">Use site-wide</button>
-              <button class="btn btn-sm" id="set-json">Save set</button>
-              <button class="btn btn-sm" id="set-import">Import set</button>
-              <button class="btn btn-sm" id="set-link">Copy set link</button>
-              <button class="btn btn-sm" id="set-clear">Clear</button>
+              <button class="btn btn-sm" id="set-apply" type="button">Use site-wide</button>
+              <button class="btn btn-sm" id="set-code" type="button">Copy set code</button>
+              <button class="btn btn-sm" id="set-json" type="button">Save set</button>
+              <button class="btn btn-sm" id="set-import" type="button">Import set</button>
+              <button class="btn btn-sm" id="set-link" type="button">Copy set link</button>
+              <button class="btn btn-sm" id="set-clear" type="button">Clear</button>
               <input type="file" id="set-file" accept=".json,application/json" hidden>
             </div>
+            <div class="undo-bar" id="set-undo" role="status" aria-live="polite" hidden>
+              <span id="set-undo-msg"></span>
+              <span class="undo-actions">
+                <button class="btn btn-sm" id="set-undo-btn" type="button">Undo</button>
+                <button class="btn btn-sm" id="set-undo-dismiss" type="button">Dismiss</button>
+              </span>
+            </div>
           </div>
-          <p class="cap dz-note" id="dz-note">Space replays. Exports honor your transpose, space, and theme, and designs live in the URL, so a copied link carries the sound.</p>
+          <p class="cap dz-note" id="dz-note" aria-live="polite">Space replays. Exports honor your transpose, space, and theme, and designs live in the URL, so a copied link carries the sound.</p>
         </div>
       </div>
     </div>
@@ -833,7 +911,7 @@ const FAM = {
   motion:   { css: "var(--c-motion)",   hex: cssVar("--c-motion", "#0EA5D9") },
   state:    { css: "var(--c-state)",    hex: cssVar("--c-state", "#7C3AED") },
 };
-const ui = { hover: false, transpose: 0, theme: "default", last: { name: null, family: null, at: 0 } };
+const ui = { hover: false, shortcuts: true, transpose: 0, theme: "default", last: { name: null, family: null, at: 0 } };
 set({ hover: false }); /* hover cues are opt-in on this page via the inspector */
 
 /* BEGIN-STORE (settings persistence; the single-file build replaces this with in-memory) */
@@ -843,6 +921,9 @@ const store = {
 };
 /* END-STORE */
 const saved = store.load();
+/* apply saved mute immediately, before any cue or unlock can sound */
+if (saved.muted) set({ muted: true });
+if (saved.shortcuts === false) ui.shortcuts = false;
 
 /* icons: one stroke family, drawn here so JS-built controls match the markup */
 const svg = (d) => '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
@@ -872,6 +953,24 @@ function toStage(name, family) {
 /* a small word pops where the sound came from: the pointer, the focused
    control, or the cue's own chip on the board */
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+/* with reduced motion, the marquee stops and becomes a keyboard-scrollable strip */
+(function quotesA11y() {
+  const q = document.getElementById("quotes-panel");
+  if (!q) return;
+  function sync() {
+    if (calm.matches) {
+      q.setAttribute("tabindex", "0");
+      q.setAttribute("role", "region");
+      q.setAttribute("aria-label", "Fictional testimonials");
+    } else {
+      q.removeAttribute("tabindex");
+      q.removeAttribute("role");
+      q.removeAttribute("aria-label");
+    }
+  }
+  sync();
+  if (calm.addEventListener) calm.addEventListener("change", sync);
+})();
 const lastInput = { x: 0, y: 0, at: 0, key: 0 };
 document.addEventListener("pointerdown", (e) => { lastInput.x = e.clientX; lastInput.y = e.clientY; lastInput.at = performance.now(); }, true);
 document.addEventListener("keydown", () => { lastInput.key = performance.now(); }, true);
@@ -882,7 +981,7 @@ function popWord(name, family) {
   let x, y;
   const a = document.activeElement;
   if (now - lastInput.at < 400) { x = lastInput.x; y = lastInput.y; }
-  else if (now - lastInput.key < 400 && a && a !== document.body && !a.classList.contains("chip")) {
+  else if (now - lastInput.key < 400 && a && a !== document.body && !(a.closest && a.closest(".chip"))) {
     const r = a.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top;
   } else {
     const chip = document.querySelector('.chip[data-cue="' + name + '"]');
@@ -965,20 +1064,20 @@ document.querySelectorAll(".hero-pill").forEach((b) => {
       const b = document.createElement("div");
       b.className = "chip";
       b.dataset.cue = name;
-      b.setAttribute("role", "button");
-      b.setAttribute("tabindex", "0");
-      b.setAttribute("aria-label", "Play " + name);
       b.style.setProperty("--cc", FAM[famId].css);
-      b.innerHTML = "<kbd>" + c.key + '</kbd><span class="nm">' + name + '</span><canvas class="env" aria-hidden="true"></canvas><span class="ds">' + c.description + "</span>" +
-        '<button class="dl" title="Download ' + name + ' as .wav" aria-label="Download ' + name + ' as WAV">' + ICON.dl + '</button>';
+      b.innerHTML =
+        '<button type="button" class="chip-play" aria-label="Play ' + name + '">' +
+        '<kbd aria-hidden="true">' + c.key + '</kbd><span class="nm">' + name +
+        '</span><canvas class="env" aria-hidden="true"></canvas><span class="ds">' + c.description + '</span></button>' +
+        '<button type="button" class="dl" title="Download ' + name + ' as .wav" aria-label="Download ' + name + ' as WAV">' + ICON.dl + '</button>';
       /* the board is the demo for localize: 28 chips across the viewport, so each
          one sounds from where it sits. panFor() is 0 unless the toggle is on. */
-      b.addEventListener("click", () => play(name, { pan: panFor(b) }));
-      b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(name, { pan: panFor(b) }); } });
-      b.addEventListener("pointerenter", () => { if (ui.hover) play(name, { pan: panFor(b) }); });
+      const playBtn = b.querySelector(".chip-play");
       const dl = b.querySelector(".dl");
-      dl.addEventListener("click", (e) => {
-        e.stopPropagation();
+      playBtn.addEventListener("click", () => play(name, { pan: panFor(b) }));
+      b.addEventListener("pointerenter", () => { if (ui.hover) play(name, { pan: panFor(b) }); });
+      playBtn.addEventListener("focus", () => { if (ui.hover) play(name, { pan: panFor(b) }); });
+      dl.addEventListener("click", () => {
         play(name); /* preview exactly what the file will contain */
         exportCue(name, dl);
       });
@@ -1049,11 +1148,55 @@ setTimeout(drawEnvelopes, 500);
 const KEYMAP = {};
 Object.keys(cues).forEach((n) => { KEYMAP[cues[n].key.toLowerCase()] = n; });
 document.addEventListener("keydown", (e) => {
+  if (!ui.shortcuts) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target;
-  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
   const cue = KEYMAP[e.key.toLowerCase()];
   if (cue) { play(cue); e.preventDefault(); }
+});
+
+/* sound-set helpers & in-page undo (shared between inspector theme switcher and designer) */
+function isCustomSet(st) {
+  return !!st && (Object.keys(st.cues || {}).length > 0 || !themes.includes(st.name));
+}
+function describeSet(st) {
+  const n = Object.keys(st.cues || {}).length;
+  const named = st.name && st.name !== "custom set" && st.name !== "custom";
+  const label = named ? "\u201c" + st.name + "\u201d" : "custom set";
+  return n ? label + " (" + n + " override" + (n > 1 ? "s" : "") + ")" : label;
+}
+let undoSnapshot = null;
+let onSetChanged = null;
+const undoBars = {
+  theme: { bar: document.getElementById("theme-undo"), msg: document.getElementById("theme-undo-msg"), btn: document.getElementById("theme-undo-btn"), dismiss: document.getElementById("theme-undo-dismiss") },
+  set:   { bar: document.getElementById("set-undo"),   msg: document.getElementById("set-undo-msg"),   btn: document.getElementById("set-undo-btn"),   dismiss: document.getElementById("set-undo-dismiss") },
+};
+function clearSetUndo() {
+  undoSnapshot = null;
+  Object.values(undoBars).forEach((u) => { if (u.bar) u.bar.hidden = true; });
+}
+function offerSetUndo(where, prevSet, message) {
+  clearSetUndo();
+  const u = undoBars[where];
+  if (!u || !u.bar) return;
+  undoSnapshot = JSON.parse(JSON.stringify(prevSet));
+  u.msg.textContent = message;
+  u.bar.hidden = false;
+}
+Object.values(undoBars).forEach((u) => {
+  if (!u.bar) return;
+  u.btn.addEventListener("click", () => {
+    if (!undoSnapshot) return;
+    const restore = undoSnapshot;
+    clearSetUndo();
+    if (isCustomSet(restore)) set({ theme: restore });
+    else set({ theme: restore.name || "default" });
+    ui.theme = get().theme;
+    play("on");
+    if (onSetChanged) onSetChanged();
+  });
+  u.dismiss.addEventListener("click", () => { clearSetUndo(); play("tick"); });
 });
 
 /* theme switcher */
@@ -1071,13 +1214,18 @@ document.addEventListener("keydown", (e) => {
   }
   seg.querySelectorAll("button").forEach((b) => {
     b.addEventListener("click", () => {
+      const prev = getSet();
+      const wiped = isCustomSet(prev);
       seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
       b.setAttribute("aria-pressed", "true");
       ui.theme = b.dataset.theme;
       set({ theme: ui.theme });
-      store.save({ theme: ui.theme });
+      store.save({ theme: ui.theme, soundSet: null });
       themeOut.textContent = b.textContent;
-      drawEnvelopes(); /* the chips reshape with the sound */
+      if (onSetChanged) onSetChanged();
+      else drawEnvelopes(); /* the chips reshape with the sound */
+      if (wiped) offerSetUndo("theme", prev, "Switched to " + b.textContent + " \u2014 cleared " + describeSet(prev) + ".");
+      else clearSetUndo();
       /* a two-part preview: one noise-led cue, one tone-led cue */
       play("thock");
       setTimeout(() => play("chime"), 220);
@@ -1127,12 +1275,38 @@ document.addEventListener("keydown", (e) => {
     store.save({ localize: onNow });
     play(onNow ? "on" : "off", { pan: onNow ? panFor(loc) : 0 });
   });
+  const sc = document.getElementById("shortcuts-toggle");
+  if (sc) {
+    sc.setAttribute("aria-pressed", String(ui.shortcuts));
+    sc.addEventListener("click", () => {
+      const onNow = sc.getAttribute("aria-pressed") !== "true";
+      sc.setAttribute("aria-pressed", String(onNow));
+      ui.shortcuts = onNow;
+      store.save({ shortcuts: onNow });
+      play(onNow ? "on" : "off");
+    });
+  }
   const mute = document.getElementById("mute-toggle");
-  mute.addEventListener("click", () => {
-    const onNow = mute.getAttribute("aria-pressed") !== "true";
-    mute.setAttribute("aria-pressed", String(onNow));
-    if (!onNow) { set({ muted: false }); play("on"); } else { play("off"); setTimeout(() => set({ muted: true }), 220); }
-  });
+  const topMute = document.getElementById("top-mute");
+  let muteTimer = 0;
+  function applyMuteUI(muted) {
+    if (mute) mute.setAttribute("aria-pressed", String(muted));
+    if (topMute) {
+      topMute.setAttribute("aria-pressed", String(muted));
+      topMute.title = muted ? "Unmute all sounds" : "Mute all sounds";
+    }
+  }
+  applyMuteUI(!!saved.muted);
+  function toggleMute() {
+    const onNow = !get().muted && !(mute && mute.getAttribute("aria-pressed") === "true");
+    clearTimeout(muteTimer);
+    applyMuteUI(onNow);
+    store.save({ muted: onNow });
+    if (!onNow) { set({ muted: false }); play("on"); }
+    else { play("off"); muteTimer = setTimeout(() => set({ muted: true }), 220); }
+  }
+  if (mute) mute.addEventListener("click", toggleMute);
+  if (topMute) topMute.addEventListener("click", toggleMute);
 })();
 
 /* WebMIDI: plug in a keyboard, play any cue chromatically. Page-only; the
@@ -1212,10 +1386,18 @@ function toast(kind) {
 document.querySelectorAll("[data-toast]").forEach((b) => b.addEventListener("click", () => toast(b.dataset.toast)));
 
 /* WAV export helpers (page-side: naming + anchor-click download) */
+function slugify(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+function activePrefix() {
+  const cur = get().theme;
+  const slug = slugify(cur);
+  if (!slug || cur === "default") return "foley";
+  return themes.includes(cur) ? "foley-" + slug : slug;
+}
 function wavName(name) {
   const t = ui.transpose;
-  const th = ui.theme !== "default" ? "-" + ui.theme : "";
-  return "foley" + th + "-" + name + (t ? (t > 0 ? "+" : "") + t + "st" : "") + ".wav";
+  return activePrefix() + "-" + name + (t ? (t > 0 ? "+" : "") + t + "st" : "") + ".wav";
 }
 function saveBlob(blob, filename) {
   const a = document.createElement("a");
@@ -1266,7 +1448,7 @@ async function exportCue(name, btn) {
       }
       btn.textContent = "Zipping\u2026";
       const out = await zip.generateAsync({ type: "blob" });
-      saveBlob(out, "foley-cues" + (ui.theme !== "default" ? "-" + ui.theme : "") + ".zip");
+      saveBlob(out, activePrefix() + "-cues.zip");
       play("complete");
     } catch (e) {
       play("error");
@@ -1290,8 +1472,9 @@ async function exportCue(name, btn) {
     try {
       btn.textContent = "Rendering sprite\u2026";
       const { blob, map } = await toSprite();
-      saveBlob(blob, "foley-sprite.wav");
-      saveBlob(new Blob([JSON.stringify(map, null, 2)], { type: "application/json" }), "foley-sprite.json");
+      const pref = activePrefix();
+      saveBlob(blob, pref + "-sprite.wav");
+      saveBlob(new Blob([JSON.stringify(map, null, 2)], { type: "application/json" }), pref + "-sprite.json");
       play("complete");
     } catch (e) {
       play("error");
@@ -1302,12 +1485,10 @@ async function exportCue(name, btn) {
   });
 })();
 
-/* demo: save button */
+/* demo: save button (press/release are driven by data-foley-press / data-foley-release) */
 (function saveDemo() {
   const btn = document.getElementById("save-btn");
   const status = document.getElementById("save-status");
-  btn.addEventListener("pointerdown", () => play("press"));
-  btn.addEventListener("pointerup", () => play("release"));
   btn.addEventListener("click", () => {
     status.textContent = "saving\u2026";
     btn.disabled = true;
@@ -1322,41 +1503,41 @@ async function exportCue(name, btn) {
   });
 })();
 
-/* demo: switch */
+/* demo: switch (uses aria-checked + data-foley-toggle; bridges older engines without double-firing) */
 (function switchDemo() {
   const sw = document.getElementById("demo-switch");
   const st = document.getElementById("switch-status");
-  sw.addEventListener("click", () => {
-    const onNow = sw.getAttribute("aria-pressed") !== "true";
-    sw.setAttribute("aria-pressed", String(onNow));
+  const bindReadsChecked = /aria-checked/.test(String(bind));
+  sw.addEventListener("click", (e) => {
+    const onNow = sw.getAttribute("aria-checked") !== "true";
+    sw.setAttribute("aria-checked", String(onNow));
     st.textContent = "notifications " + (onNow ? "on" : "off");
-    play(onNow ? "on" : "off");
+    if (!bindReadsChecked) {
+      e.stopPropagation();
+      play(onNow ? "on" : "off", { pan: panFor(sw) });
+    }
   });
 })();
 
-/* demo: segmented hover ticks */
+/* demo: segmented hover ticks (hover/focus driven by data-foley-hover="tick") */
 (function segDemo() {
   const seg = document.getElementById("demo-seg");
   seg.querySelectorAll("button").forEach((b, i) => {
-    b.addEventListener("pointerenter", () => { if (ui.hover) play("tick", { pitch: i }); });
     b.addEventListener("click", () => {
       seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
       b.setAttribute("aria-pressed", "true");
-      play("switch", { pitch: i });
+      play("switch", { pitch: i, pan: panFor(b) });
     });
   });
 })();
 
-/* demo: typing input */
+/* demo: typing input (keystrokes + Enter complete driven by data-foley-type="thock") */
 (function typeDemo() {
   const inp = document.getElementById("demo-type");
   inp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      if (inp.value.trim()) { play("swoosh"); setTimeout(() => play("complete"), 240); inp.value = ""; }
-      else play("denied");
-      return;
-    }
-    if (e.key.length === 1 || e.key === "Backspace") play("thock", { pitch: Math.random() * 2 - 1 });
+    if (e.key !== "Enter") return;
+    if (inp.value.trim()) { inp.value = ""; }
+    else { e.stopPropagation(); play("denied", { pan: panFor(inp) }); }
   });
 })();
 
@@ -1519,6 +1700,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
 (function designer() {
   const seedSel = document.getElementById("dz-seed");
   if (!seedSel) return;
+  const setCue = document.getElementById("set-cue");
   const layersEl = document.getElementById("dz-layers");
   const paramsEl = document.getElementById("dz-params");
   const macrosEl = document.getElementById("dz-macros");
@@ -1540,9 +1722,16 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     ["space", "Space", 0, 2, 0.05, (v) => Math.round(v * 100) + "%", "How much room it echoes in."],
   ];
 
+  function hasAirLayer(spec) {
+    return spec.some((lay) => lay.kind === "noise" || lay.kind === "cluster");
+  }
+  function isDrySpec(spec) {
+    return spec.every((lay) => !(lay.send > 0));
+  }
   function derive() {
     const p = Math.pow(2, dz.macros.pitch / 12), m = dz.macros;
     const out = JSON.parse(JSON.stringify(dz.base));
+    const dry = isDrySpec(out);
     for (const lay of out) {
       lay.at = (lay.at || 0) * m.length;
       if (lay.d != null) lay.d = lay.d * m.length;
@@ -1555,7 +1744,11 @@ if (window.matchMedia("(pointer:coarse)").matches) {
         if (lay.f2) lay.f2 *= p;
         if (lay.kind === "noise") lay.peak *= m.air;
       }
-      if (lay.send != null) lay.send = lay.send * m.space;
+      if (dry) {
+        lay.send = m.space > 1 ? +(0.6 * (m.space - 1)).toFixed(3) : 0;
+      } else if (lay.send != null) {
+        lay.send = lay.send * m.space;
+      }
     }
     return normalizeSpec(out);
   }
@@ -1618,42 +1811,63 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     if (replay !== false) audition();
     scheduleEnv();
     clearTimeout(saveT);
-    saveT = setTimeout(() => store.save({ dzBase: dz.base, dzMacros: dz.macros, dzMode: dz.mode, dzSpec: dz.spec }), 400);
+    const scEl = document.getElementById("set-cue");
+    saveT = setTimeout(() => store.save({
+      dzBase: dz.base, dzMacros: dz.macros, dzMode: dz.mode, dzSpec: dz.spec,
+      dzSeed: seedSel.value, setCue: scEl ? scEl.value : "",
+    }), 400);
   }
 
   /* ---------- simple mode: four dials ---------- */
   function renderMacros() {
     macrosEl.innerHTML = "";
+    const airOk = hasAirLayer(dz.base);
+    const dry = isDrySpec(dz.base);
     MACRO_DEFS.forEach(([key, label, min, max, step, fmt, sub]) => {
+      const disabled = key === "air" && !airOk;
       const wrap = document.createElement("div");
-      wrap.className = "knob";
+      wrap.className = "knob" + (disabled ? " is-disabled" : "");
+      const head = document.createElement("div");
+      head.className = "knob-head";
+      const inputId = "dz-macro-" + key;
+      const subId = inputId + "-sub";
       const lab = document.createElement("label");
+      lab.htmlFor = inputId;
+      lab.textContent = label;
       const out = document.createElement("output");
-      lab.textContent = label + " ";
-      lab.appendChild(out);
+      out.setAttribute("for", inputId);
       const reroll = document.createElement("button");
+      reroll.type = "button";
       reroll.className = "dz-reroll";
       reroll.innerHTML = ICON.reroll;
-      reroll.title = "Random " + label.toLowerCase();
+      reroll.title = disabled ? "No noise or sparkle layer in this cue" : "Random " + label.toLowerCase();
       reroll.setAttribute("aria-label", "Randomize " + label.toLowerCase());
-      lab.appendChild(reroll);
+      reroll.disabled = disabled;
+      head.appendChild(lab); head.appendChild(out); head.appendChild(reroll);
       const input = document.createElement("input");
-      input.type = "range"; input.min = min; input.max = max; input.step = step;
+      input.type = "range"; input.id = inputId; input.min = min; input.max = max; input.step = step;
+      input.disabled = disabled;
+      input.setAttribute("aria-describedby", subId);
       const subEl = document.createElement("span");
       subEl.className = "sub";
-      subEl.textContent = sub;
+      subEl.id = subId;
+      subEl.textContent = disabled
+        ? "No noise or sparkle layer in this cue."
+        : (key === "space" && dry ? "Dry by default \u2014 push past 100% to add room." : sub);
       function sync() {
         input.value = dz.macros[key];
-        out.textContent = fmt(dz.macros[key]);
+        out.textContent = disabled ? "n/a" : fmt(dz.macros[key]);
         const pct = ((input.value - min) / (max - min)) * 100;
         input.style.setProperty("--fill", pct + "%");
       }
       input.addEventListener("input", () => {
+        if (disabled) return;
         dz.macros[key] = step === 1 ? Math.round(Number(input.value)) : Number(input.value);
         sync();
         changed();
       });
       reroll.addEventListener("click", () => {
+        if (disabled) return;
         const span = max - min;
         const v = min + Math.random() * span;
         dz.macros[key] = step === 1 ? Math.round(v) : +v.toFixed(2);
@@ -1661,7 +1875,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
         changed();
       });
       sync();
-      wrap.appendChild(lab); wrap.appendChild(input); wrap.appendChild(subEl);
+      wrap.appendChild(head); wrap.appendChild(input); wrap.appendChild(subEl);
       macrosEl.appendChild(wrap);
     });
   }
@@ -1745,11 +1959,17 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       const wrap = document.createElement("div");
       wrap.className = "knob";
       wrap.style.gridColumn = "1 / -1";
-      wrap.innerHTML = '<label>' + (lay.kind === "tone" ? "Waveform" : "Filter") + "</label>";
+      const segLab = document.createElement("label");
+      segLab.id = "dz-seg-label";
+      segLab.textContent = lay.kind === "tone" ? "Waveform" : "Filter";
+      wrap.appendChild(segLab);
       const segEl = document.createElement("div");
       segEl.className = "seg";
+      segEl.setAttribute("role", "group");
+      segEl.setAttribute("aria-labelledby", "dz-seg-label");
       seg[1].forEach((opt) => {
         const b = document.createElement("button");
+        b.type = "button";
         b.textContent = opt;
         b.setAttribute("aria-pressed", String(lay[seg[0]] === opt));
         b.addEventListener("click", () => {
@@ -1766,12 +1986,18 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       const isLog = stepOrMode === "log", isLog0 = stepOrMode === "log0";
       const wrap = document.createElement("div");
       wrap.className = "knob";
+      const head = document.createElement("div");
+      head.className = "knob-head";
+      const inputId = "dz-param-" + key;
       const lab = document.createElement("label");
+      lab.htmlFor = inputId;
+      lab.textContent = label;
       const out = document.createElement("output");
-      lab.textContent = label + " ";
-      lab.appendChild(out);
+      out.setAttribute("for", inputId);
+      head.appendChild(lab); head.appendChild(out);
       const input = document.createElement("input");
       input.type = "range";
+      input.id = inputId;
       if (isLog || isLog0) { input.min = isLog0 ? 0 : 1; input.max = 1000; input.step = 1; }
       else { input.min = min; input.max = max; input.step = stepOrMode; }
       function fmt() {
@@ -1797,7 +2023,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
         changed();
       });
       sync();
-      wrap.appendChild(lab);
+      wrap.appendChild(head);
       wrap.appendChild(input);
       paramsEl.appendChild(wrap);
     });
@@ -1859,6 +2085,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     const names = Object.keys(cues);
     const name = names[Math.floor(Math.random() * names.length)];
     seedSel.value = name;
+    setCue.value = name;
     if (dz.mode !== "simple") setMode("simple", true);
     dz.base = getSpec(name);
     dz.macros = {
@@ -1876,12 +2103,11 @@ if (window.matchMedia("(pointer:coarse)").matches) {
   document.getElementById("dz-wav").addEventListener("click", async () => {
     try {
       const blob = await toWavSpec(current());
-      const th = ui.theme !== "default" ? "-" + ui.theme : "";
-      saveBlob(blob, "foley-custom" + th + ".wav");
+      saveBlob(blob, activePrefix() + "-custom.wav");
     } catch (e) { play("error"); }
   });
   document.getElementById("dz-json").addEventListener("click", () => {
-    saveBlob(new Blob([JSON.stringify(current(), null, 2)], { type: "application/json" }), "foley-custom.json");
+    saveBlob(new Blob([JSON.stringify(current(), null, 2)], { type: "application/json" }), activePrefix() + "-custom.json");
   });
   const fileInput = document.getElementById("dz-file");
   document.getElementById("dz-import").addEventListener("click", () => fileInput.click());
@@ -1964,43 +2190,152 @@ if (window.matchMedia("(pointer:coarse)").matches) {
   });
 
   /* ---------- sound sets: this design, applied site-wide ---------- */
-  const setCue = document.getElementById("set-cue");
   const setStatus = document.getElementById("set-status");
+  const setNameEl = document.getElementById("set-name");
+  const setOverrides = document.getElementById("set-overrides");
+  const linkNotice = document.getElementById("link-notice");
+  const linkNoticeTag = document.getElementById("link-notice-tag");
+  const linkNoticeMsg = document.getElementById("link-notice-msg");
+  const linkNoticeGo = document.getElementById("link-notice-go");
+  const linkNoticeDismiss = document.getElementById("link-notice-dismiss");
+  if (linkNoticeDismiss) {
+    linkNoticeDismiss.addEventListener("click", () => { linkNotice.hidden = true; play("off"); });
+  }
+  function showLinkNotice(tag, msg, showDesignerLink) {
+    if (!linkNotice) return;
+    linkNoticeTag.textContent = tag;
+    linkNoticeMsg.textContent = msg;
+    linkNoticeGo.hidden = !showDesignerLink;
+    linkNotice.hidden = false;
+  }
+  function decodeHashPayload(raw) {
+    if (!raw) return undefined;
+    try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
+    catch (e) { return undefined; }
+  }
+
   Object.keys(cues).forEach((n) => {
     const o = document.createElement("option");
     o.value = n; o.textContent = "replace: " + n;
     setCue.appendChild(o);
   });
-  seedSel.addEventListener("change", () => { if (seedSel.value) setCue.value = seedSel.value; });
+  seedSel.addEventListener("change", () => {
+    if (seedSel.value) {
+      setCue.value = seedSel.value;
+      store.save({ dzSeed: seedSel.value, setCue: setCue.value });
+    }
+  });
+  setCue.addEventListener("change", () => store.save({ setCue: setCue.value }));
 
-  function refreshSetUI() {
+  function renderOverrides(names) {
+    if (!setOverrides) return;
+    setOverrides.innerHTML = "";
+    setOverrides.hidden = names.length === 0;
+    names.forEach((n) => {
+      const chip = document.createElement("span");
+      chip.className = "dz-ov";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "dz-ov-edit";
+      editBtn.textContent = n;
+      editBtn.title = "Load " + n + " into the designer";
+      editBtn.addEventListener("click", () => {
+        seedSel.value = n;
+        setCue.value = n;
+        loadBase(getSpec(n));
+        audition();
+      });
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "dz-ov-rm";
+      rmBtn.textContent = "\u00d7";
+      rmBtn.title = "Remove " + n + " override";
+      rmBtn.setAttribute("aria-label", "Remove override for " + n);
+      rmBtn.addEventListener("click", () => {
+        const prev = getSet();
+        const next = getSet();
+        delete next.cues[n];
+        const noCues = Object.keys(next.cues).length === 0;
+        const noTr = Object.keys(next.transform || {}).length === 0;
+        if (noCues && noTr && (next.name === "custom set" || next.name === "custom")) {
+          set({ theme: "default" });
+        } else {
+          set({ theme: next });
+        }
+        play("whoosh");
+        refreshSetUI();
+        offerSetUndo("set", prev, "Removed \u201c" + n + "\u201d override.");
+      });
+      chip.appendChild(editBtn);
+      chip.appendChild(rmBtn);
+      setOverrides.appendChild(chip);
+    });
+  }
+
+  function refreshSetUI(opts) {
+    opts = opts || {};
     const st = getSet();
     const names = Object.keys(st.cues);
     setStatus.textContent = names.length
       ? names.length + " override" + (names.length > 1 ? "s" : "") + ": " + names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "")
       : "no overrides yet";
+    renderOverrides(names);
     const cur = get().theme;
+    ui.theme = cur;
     const seg = document.getElementById("theme-seg");
     const themeOut = document.getElementById("o-theme");
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === cur)));
     themeOut.textContent = themes.includes(cur) ? cur[0].toUpperCase() + cur.slice(1) : cur;
-    drawEnvelopes(); /* the board honors overrides - keep its envelopes honest */
+    if (setNameEl && !opts.keepNameInput && document.activeElement !== setNameEl) {
+      setNameEl.value = isCustomSet(st) ? st.name : "";
+    }
+    if (!opts.skipEnvelopes) drawEnvelopes(); /* the board honors overrides - keep its envelopes honest */
     const keep = names.length > 0 || !themes.includes(cur);
-    store.save({ soundSet: keep ? st : null });
+    store.save({ theme: themes.includes(cur) ? cur : "default", soundSet: keep ? st : null });
+  }
+  onSetChanged = () => refreshSetUI();
+
+  if (setNameEl) {
+    setNameEl.addEventListener("input", () => {
+      const raw = setNameEl.value.trim();
+      const st = getSet();
+      if (raw) {
+        st.name = raw.slice(0, 40);
+        set({ theme: st });
+        refreshSetUI({ keepNameInput: true, skipEnvelopes: true });
+      } else if (Object.keys(st.cues).length > 0 || Object.keys(st.transform || {}).length > 0) {
+        st.name = "custom set";
+        set({ theme: st });
+        refreshSetUI({ keepNameInput: true, skipEnvelopes: true });
+      } else {
+        set({ theme: "default" });
+        refreshSetUI({ keepNameInput: true, skipEnvelopes: true });
+      }
+    });
   }
 
   document.getElementById("set-apply").addEventListener("click", () => {
     const merged = getSet();
-    if (themes.includes(merged.name)) merged.name = "custom set"; /* a modified identity is no longer the preset */
+    const typed = setNameEl ? setNameEl.value.trim() : "";
+    if (typed) merged.name = typed.slice(0, 40);
+    else if (themes.includes(merged.name)) merged.name = "custom set"; /* a modified identity is no longer the preset */
     merged.cues[setCue.value] = current();
+    clearSetUndo();
     set({ theme: merged });
     play(setCue.value);
     refreshSetUI();
   });
+  document.getElementById("set-code").addEventListener("click", () => {
+    const code = 'import { set } from "@foleyjs/core";\n\nset({ theme: ' + JSON.stringify(getSet()) + ' });';
+    navigator.clipboard.writeText(code).then(() => {
+      play("success");
+      setStatus.textContent = "set code copied \u2014 paste it at app startup";
+    }).catch(() => play("error"));
+  });
   document.getElementById("set-json").addEventListener("click", () => {
     const st = getSet();
-    const fname = (st.name || "foley").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-foley-set.json";
-    saveBlob(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" }), fname);
+    const slug = slugify(st.name) || "foley";
+    saveBlob(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" }), slug + "-foley-set.json");
   });
   const setFile = document.getElementById("set-file");
   document.getElementById("set-import").addEventListener("click", () => setFile.click());
@@ -2009,8 +2344,17 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     if (!f) return;
     const r = new FileReader();
     r.onload = () => {
-      try { set({ theme: JSON.parse(r.result) }); play("switch"); refreshSetUI(); }
-      catch (e) { play("error"); }
+      try {
+        const parsed = JSON.parse(r.result);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid");
+        clearSetUndo();
+        set({ theme: parsed });
+        play("switch");
+        refreshSetUI();
+      } catch (e) {
+        play("error");
+        setStatus.textContent = "could not import that file \u2014 expected a sound set JSON";
+      }
       setFile.value = "";
     };
     r.readAsText(f);
@@ -2025,37 +2369,86 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     }).catch(() => play("error"));
   });
   document.getElementById("set-clear").addEventListener("click", () => {
+    const prev = getSet();
+    const hadCustom = isCustomSet(prev);
+    const hadOtherTheme = !hadCustom && prev.name !== "default";
+    if (!hadCustom && !hadOtherTheme) {
+      setStatus.textContent = "already on Default with no overrides";
+      play("tick");
+      return;
+    }
     set({ theme: "default" });
     play("off");
     refreshSetUI();
+    if (hadCustom) {
+      offerSetUndo("set", prev, "Cleared " + describeSet(prev) + " and reset to Default.");
+    } else {
+      offerSetUndo("set", prev, "Reset theme from " + prev.name[0].toUpperCase() + prev.name.slice(1) + " to Default.");
+    }
   });
-  /* named-theme clicks in the inspector clear overrides in the engine - mirror it here */
-  document.getElementById("theme-seg").addEventListener("click", () => setTimeout(refreshSetUI, 0));
 
-  /* restore the identity: URL #set= wins, then the saved one */
-  if (location.hash.startsWith("#set=")) {
-    try { set({ theme: JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(5))))) }); } catch (e) { /* bad hash */ }
-  } else if (saved.soundSet) {
+  /* restore the identity & design from URL hash (#set= / #spec=), or saved state */
+  const VALID_SET_KEYS = ["cues", "transform", "name", "pitch", "attack", "decay", "send", "noiseLvl", "noiseF", "q", "shimmer", "wave"];
+  function applyHash(isLoad) {
+    if (location.hash.startsWith("#set=")) {
+      const parsed = decodeHashPayload(location.hash.slice(5));
+      const hasShape = parsed && typeof parsed === "object" && !Array.isArray(parsed) && VALID_SET_KEYS.some((k) => k in parsed);
+      if (hasShape) {
+        set({ theme: parsed });
+        const loaded = getSet();
+        const count = Object.keys(loaded.cues).length;
+        const detail = count ? " (" + count + " override" + (count > 1 ? "s" : "") + ")" : "";
+        showLinkNotice("Shared sound set", "Loaded sound set \u201c" + loaded.name + "\u201d" + detail + ".", true);
+        if (!isLoad) refreshSetUI();
+      } else {
+        showLinkNotice("Invalid link", "This sound set link could not be loaded \u2014 it looks incomplete or corrupted.", false);
+      }
+      return "set";
+    }
+    if (location.hash.startsWith("#spec=")) {
+      const parsed = decodeHashPayload(location.hash.slice(6));
+      const norm = Array.isArray(parsed) ? normalizeSpec(parsed) : [];
+      if (norm.length) {
+        showLinkNotice("Shared cue", "Loaded a custom cue into the Designer (" + norm.length + " layer" + (norm.length > 1 ? "s" : "") + ").", true);
+        if (!isLoad) {
+          seedSel.value = "";
+          loadBase(norm);
+        }
+        return norm;
+      }
+      showLinkNotice("Invalid link", "This cue link could not be loaded \u2014 it looks incomplete or corrupted.", false);
+      return "bad-spec";
+    }
+    return null;
+  }
+
+  const hashResult = applyHash(true);
+  if (hashResult !== "set" && saved.soundSet) {
     try { set({ theme: saved.soundSet }); } catch (e) { /* stale */ }
   }
-  setTimeout(refreshSetUI, 0);
+  refreshSetUI({ skipEnvelopes: true });
 
   /* initial state: URL hash > saved design > the "on" cue */
-  let initial = null;
-  if (location.hash.startsWith("#spec=")) {
-    try { initial = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6))))); } catch (e) { /* bad hash */ }
-  }
+  const initial = Array.isArray(hashResult) ? hashResult : null;
   setMode("simple", true);
-  if (initial) { loadBase(initial); seedSel.value = ""; }
-  else if (saved.dzBase) {
+  if (initial) {
+    seedSel.value = "";
+    setCue.value = (saved.setCue && cues[saved.setCue]) ? saved.setCue : "on";
+    loadBase(initial);
+  } else if (saved.dzBase) {
     dz.base = normalizeSpec(saved.dzBase);
     if (saved.dzMacros) dz.macros = Object.assign({ pitch: 0, length: 1, air: 1, space: 1 }, saved.dzMacros);
     dz.spec = saved.dzSpec ? normalizeSpec(saved.dzSpec) : JSON.parse(JSON.stringify(dz.base));
     if (saved.dzMode === "layers") setMode("layers", true); else renderMacros();
-    seedSel.value = "";
+    seedSel.value = (saved.dzSeed && cues[saved.dzSeed]) ? saved.dzSeed : "";
+    setCue.value = (saved.setCue && cues[saved.setCue]) ? saved.setCue : (seedSel.value || "on");
     changed(false);
+  } else {
+    seedSel.value = "on";
+    setCue.value = "on";
+    loadBase(getSpec("on"));
   }
-  else { seedSel.value = "on"; loadBase(getSpec("on")); }
+  window.addEventListener("hashchange", () => applyHash(false));
 })();
 
 /* FAQ answers open and close like any other binary state */

@@ -9,7 +9,7 @@ colors:
   rule: "#DADAD6"
   yellow: "#FFE01B"
   yellow-deep: "#F5C800"
-  cyan: "#0EA5D9"
+  cyan: "#006E99"
   magenta: "#E0137F"
   night: "#121212"
   night-ink: "#F4F4F0"
@@ -174,7 +174,7 @@ A printed palette: white stock, near-black ink, one process yellow, and seven fl
 - **Family plates** (`c-pointer` marigold, `c-press` fire red, `c-toggle` cobalt, `c-feedback` go green, `c-notify` magenta, `c-motion` cyan, `c-state` violet): one per cue family, in fixed order. They tint the family head (16% over paper), flood a tile or the stage while its cue plays, fill a hero pill on hover, and colour the family dots. They are identifiers, not decoration.
 
 ### Tertiary
-- **Cyan** (`cyan`): the focus ring (3px outline, 2px offset), on every surface.
+- **Cyan** (`cyan`, `#006E99`): the focus ring (3px outline, 2px offset), ≥3:1 contrast on every surface it appears on.
 - **Magenta** (`magenta`): the text caret.
 - **Alarm Red** (`err`): destructive text actions only (the designer's kill link).
 

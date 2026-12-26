@@ -32,7 +32,7 @@ export function buildDocs(outFile = join(root, "dist", "docs.html")) {
 @font-face{font-family:'Bangers';src:url(assets/fonts/bangers.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Schibsted Grotesk';src:url(assets/fonts/schibsted-grotesk.woff2) format('woff2');font-weight:400 900;font-display:swap}
 @font-face{font-family:'JetBrains Mono';src:url(assets/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800;font-display:swap}
-:root{--paper:#FFFFFF;--ink:#121212;--ink-soft:#3B3B3B;--ink-faint:#666663;--yellow:#FFE01B;--cyan:#0EA5D9;--magenta:#E0137F;--night:#121212;--night-ink:#F4F4F0;
+:root{--paper:#FFFFFF;--ink:#121212;--ink-soft:#3B3B3B;--ink-faint:#666663;--yellow:#FFE01B;--cyan:#006E99;--magenta:#E0137F;--night:#121212;--night-ink:#F4F4F0;
 --sfx:'Bangers','Schibsted Grotesk',system-ui,sans-serif;--body:'Schibsted Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.6;caret-color:var(--magenta)}
