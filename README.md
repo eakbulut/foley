@@ -71,7 +71,7 @@ also fires on keyboard focus, so tabbing through an interface sounds like moving
 through it.
 
 Enter and Space play press and release on button-like controls. Links respond to Enter
-only; checkboxes, radios, and switches to Space only. Text entry, key repeat, and
+only; checkboxes and radios to Space only, as do switches not built from a `<button>`. Text entry, key repeat, and
 disabled controls are ignored.
 
 ### Toggles

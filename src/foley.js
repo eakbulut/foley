@@ -750,6 +750,7 @@ export function bind(root) {
     if ((k !== "Enter" && k !== " ") || e.repeat || e.ctrlKey || e.metaKey || e.altKey ||
         !el.matches || el.isContentEditable || hit(e, ':disabled,[aria-disabled="true"],textarea,select')) return false;
     if (el.matches("input") && !/^(button|submit|reset|image|checkbox|radio)$/.test(el.type)) return false;
+    if (el.matches("button[role=switch]")) return true; /* still a button: the browser clicks it on Enter */
     if (el.matches("input[type=checkbox],input[type=radio],[role=checkbox],[role=radio],[role=switch]")) return k === " ";
     if (el.matches("[role=button],[role=tab],[role=menuitem]")) return true;
     if (el.matches("a[href],[role=link]")) return k === "Enter";

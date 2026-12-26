@@ -69,11 +69,13 @@ function fakeEl() {
 }
 async function withVue(run) {
   const mod = await import("../packages/vue/src/index.js");
-  const had = globalThis.document;
+  const had = globalThis.document, hadWindow = globalThis.window;
   const binds = [];
   globalThis.document = { nodeType: 9, addEventListener: (ev) => binds.push(ev) };
+  globalThis.window = { addEventListener() {} }; /* bind() is inert without one */
   try { run(mod, binds); } finally {
     if (had === undefined) delete globalThis.document; else globalThis.document = had;
+    if (hadWindow === undefined) delete globalThis.window; else globalThis.window = hadWindow;
   }
 }
 /* Vue passes both vnodes; the previous binding is only reachable through them */

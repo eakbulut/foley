@@ -121,7 +121,7 @@ test("Enter and Space follow the control, leaving click to the browser", async (
     ["a", { href: "#", role: "button" }, true, true],
     ["a", { href: "#" }, true, false], ["div", { role: "link" }, true, false],
     ["input", { type: "checkbox" }, false, true], ["input", { type: "radio" }, false, true],
-    ["button", { role: "switch" }, false, true], ["div", { role: "checkbox" }, false, true],
+    ["button", { role: "switch" }, true, true], ["div", { role: "switch" }, false, true], ["div", { role: "checkbox" }, false, true],
     ["select", {}, false, false], ["textarea", {}, false, false],
     ["input", { type: "text", role: "button" }, false, false],
   ]) {

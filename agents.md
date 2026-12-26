@@ -46,7 +46,7 @@ attributes already cover.
 Any attribute except `-toggle` takes a cue name as its value: `data-foley-click="success"`.
 
 - Keyboard press/release is built in: Enter and Space on button-like controls, Enter only
-  on links, Space only on checkbox/radio/switch. Do not add key handlers for it. Text
+  on links, Space only on checkbox/radio and on switches that are not a `<button>`. Do not add key handlers for it. Text
   entry, key repeat, and disabled controls are ignored.
 - `data-foley-toggle` reads, in order: native `.checked`, `aria-checked`, `aria-pressed`,
   `aria-expanded`. Your code must update that state in its click handler:
