@@ -13,7 +13,7 @@ Sibling to [Dolly](https://usedolly.dev) ([repo](https://github.com/eakbulut/dol
 - **30 cues in 7 families** — pointer, press, toggle, feedback, notify, motion, state
 - **4 themes** — default, soft, mechanical, glass — or your own transform, or a full [sound set](#sound-sets)
 - **Cues are data** — edit any cue's layers with `getSpec()`/`playSpec()`, or visually in the [Cue Designer](https://usefoley.dev/#designer)
-- **7.6 kB** minified + gzipped for the whole API — 5.9 kB for the usual `bind` + `play` + `set`, since it tree-shakes; zero dependencies, one ES module
+- **8.8 kB** minified + gzipped for the whole API — 7.0 kB for the usual `bind` + `play` + `set`, since it tree-shakes; zero dependencies, one ES module
 - **Placed in space** — `pan` or 3D `pos` per play, or `set({ localize })` to pan every bound cue to where its element sits on screen
 - **Markup, not wiring** — `data-foley-*` attributes on the elements you already have; one `bind()` covers the whole page, including markup rendered later and keyboard use, and `observe()` sounds elements that appear or change state on their own
 - **Defensive by design** — master limiter, 60ms per-cue cooldown, ±30-cent humanization; loops go quiet in background tabs; `stop()` handles, looping, and ducking built in

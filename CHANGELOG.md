@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.10.0
+- **Two new cues, 30 in all.** `delete` is a flush, modeled on real ones. `undo` is tape spun backwards. Both work with every theme, the Cue Designer and the exports.
+- **Keyboard presses now sound by default.** Enter and Space play `data-foley-press` and `data-foley-release` on buttons, links, checkboxes, switches and their ARIA equivalents. If you added your own key handler to get this, remove it or you may hear both.
+- **Toggles follow the real control.** `data-foley-toggle` reads a native checkbox or radio's `checked`, then `aria-checked`, `aria-pressed` and `aria-expanded`, once your app has updated it. Labels that wrap a checkbox sound once.
+- **Blocked audio no longer queues up.** Cues asked for while the browser blocks audio are dropped once they are stale, loops start when it unblocks, and a later click or key press can restart a suspended or closed context. The `unlock` event now fires when audio is actually running.
+- **Exports are repeatable.** `toWav` and `toSprite` give the same bytes every time in the same browser, and long custom cues are no longer cut off.
+- **`observe()`** ignores attribute writes that change nothing.
+- **React and Vue**: a bare `data-foley-press` in JSX, which React writes as `"true"`, now plays the default cue. The types come from the core. In strict TypeScript, `play()` may return `undefined`, so write `play("loading")?.stop()`.
+- **Vue**: `v-foley:hover`, `:press` and `:release` without a value play their own default cue instead of `tap`, and `v-foley:toggle` plays `on` or `off` from the control's state rather than listening for the native event. With `hover`, `press`, `release`, `toggle` and `type`, nested directives play only the nearest one, `.stop` on their event silences them, and using one binds the page even without the plugin.
+- Docs: a Next.js setup, a saved mute setting, and safe use during server rendering.
+- Demo: better keyboard and screen reader support, a mute that is remembered, and fixes to the Cue Designer's sound sets.
+
+
 ## 2.9.0
 - **`observe()`**: sound elements that appear, leave, or change state — `data-foley-enter`, `data-foley-exit`, `data-foley-change`. A toast mounting, a dialog unmounting, a drawer flipping `aria-expanded` all used to need a lifecycle hook or an effect; now they need an attribute. One `MutationObserver` per root.
 - Opt-in rather than started by `bind()`, because it watches for the life of the page: the usual `bind` + `play` + `set` bundle is byte-identical before and after this release (5.9 kB), since `observe` tree-shakes out when unused.

@@ -60,5 +60,15 @@ npm view @foleyjs/core version   # and @foleyjs/react, @foleyjs/vue
 curl -sI https://usefoley.dev/ | head -1
 ```
 
+Then publish a GitHub Release. A tag alone is not one: it notifies nobody. Do it from your
+own account rather than the workflow, because GitHub documents releases in the home feed as
+coming from people you follow. Its body is the CHANGELOG entry:
+
+```sh
+V=X.Y.Z
+awk -v h="## $V" '$0==h{p=1;next} /^## /{p=0} p' CHANGELOG.md > /tmp/notes.md
+gh release create "v$V" --verify-tag --latest --title "v$V: <what is new, in a few words>" --notes-file /tmp/notes.md
+```
+
 npm refuses to republish an existing version, so a tag pushed without a bump fails
 loudly at the publish step - annoying, never harmful.
