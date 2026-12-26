@@ -122,6 +122,7 @@ function mkTheme(o) {
   return Object.assign({ label: "", wave: null, pitch: 1, attack: 1, decay: 1, send: 1, noiseLvl: 1, noiseF: 1, q: 1, shimmer: false }, o);
 }
 const THEMES = {
+  __proto__: null, /* so "constructor" is not a theme, nor below, a cue */
   default:    mkTheme({ label: "Default" }),
   soft:       mkTheme({ label: "Soft",       wave: { sawtooth: "triangle", square: "sine", triangle: "sine" },
                         pitch: 0.8, attack: 2.6, decay: 1.45, send: 1.5, noiseLvl: 0.5, noiseF: 0.7, q: 0.7 }),
@@ -247,6 +248,7 @@ function runSpec(spec, t0) {
 
 /* ---------------- the 30 cues ---------------- */
 const CUES = {
+  __proto__: null,
   /* pointer */
   tick:    { cat: "pointer", key: "1", ds: "a grain as the pointer crosses", spec: [
     L("noise", 0, { filter: "bandpass", f: 5200, f2: null, glide: 0.1, q: 2.5, a: 0.002, d: 0.018, peak: 0.10, send: 0 }),

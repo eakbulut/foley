@@ -84,6 +84,9 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;caret-color:var(--magenta)}
 ::selection{background:var(--yellow);color:var(--ink)}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+/* these groups clip their children, so the ring has to sit inside the button */
+.seg button:focus-visible,.pm-row button:focus-visible,.stepper button:focus-visible,.dz-ov button:focus-visible{outline-offset:-3px}
+.btn[hidden]{display:none}
 html{scrollbar-color:var(--ink) var(--paper)}
 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
@@ -247,7 +250,7 @@ h3{font-family:var(--sfx);font-weight:400;font-size:28px;letter-spacing:.02em;li
 .knob label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
 .knob-head{display:flex;align-items:center;gap:8px}
 .knob-head label{flex:1;min-width:0}
-.knob output,.knob-head output{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:600;background:var(--yellow);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
+.knob output,.knob-head output{margin-left:auto;min-width:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;font-weight:600;background:var(--yellow);border:1.5px solid var(--ink);border-radius:5px;padding:1px 6px}
 .knob.is-disabled{opacity:.65}
 .knob.is-disabled input[type=range],.knob.is-disabled button{cursor:not-allowed}
 .knob .sub{font-family:var(--hand);font-size:16px;color:var(--ink-soft);line-height:1.2}
@@ -337,7 +340,7 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--yellow)}
 .dz-ov button{border:0;background:none;padding:5px 9px;font-size:13.5px;font-weight:700;line-height:1.1}
 .dz-ov button:hover{background:var(--yellow)}
 .dz-ov .dz-ov-rm{border-left:2px solid var(--ink);padding:5px 8px;color:var(--err)}
-.dz-ov .dz-ov-rm:hover{background:var(--err);color:var(--paper)}
+.dz-ov .dz-ov-rm:hover{color:var(--ink)}
 .dz-note{margin-top:18px}
 
 /* ============ get started ============ */
@@ -553,7 +556,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="inspector" aria-label="Sound inspector">
       <div class="insp-top">
         <div class="knob">
-          <label id="theme-label">Theme <output id="o-theme">Default</output></label>
+          <label id="theme-label">Theme <output id="o-theme" aria-live="off">Default</output></label>
           <div class="seg" id="theme-seg" role="group" aria-labelledby="theme-label">
             <button aria-pressed="true" data-theme="default">Default</button>
             <button aria-pressed="false" data-theme="soft">Soft</button>
@@ -571,17 +574,17 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
       <div class="insp-bottom">
         <div class="knob">
-          <label for="k-vol">Volume <output id="o-vol">70</output></label>
+          <label for="k-vol">Volume <output id="o-vol" aria-live="off">70</output></label>
           <input type="range" id="k-vol" min="0" max="100" value="70">
           <span class="sub">Global loudness for every cue.</span>
         </div>
         <div class="knob">
-          <label for="k-pitch">Transpose <output id="o-pitch">0 st</output></label>
+          <label for="k-pitch">Transpose <output id="o-pitch" aria-live="off">0 st</output></label>
           <input type="range" id="k-pitch" min="-12" max="12" value="0">
           <span class="sub">Shift the library ±12 semitones.</span>
         </div>
         <div class="knob">
-          <label for="k-space">Space <output id="o-space">22</output></label>
+          <label for="k-space">Space <output id="o-space" aria-live="off">22</output></label>
           <input type="range" id="k-space" min="0" max="100" value="22">
           <span class="sub">Synthesized room reverb.</span>
         </div>
@@ -597,7 +600,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </div>
 
     <div class="board-tools">
-      <button class="btn btn-sm" id="export-all"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Download all 28 (.zip)</button>
+      <button class="btn btn-sm" id="export-all"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Download all 30 (.zip)</button>
       <button class="btn btn-sm" id="export-sprite" title="One WAV with all 30 cues plus a JSON offset map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Audio sprite</button>
       <p class="board-note">Keyboard mode: <kbd>1</kbd>–<kbd>0</kbd>, <kbd>Q</kbd>–<kbd>P</kbd>, <kbd>A</kbd>–<kbd>K</kbd>. The download button on each cue saves a 16-bit .wav with your current transpose, space, and theme, ready for Figma, video, or a native app.</p>
     </div>
@@ -1078,7 +1081,8 @@ document.querySelectorAll(".hero-pill").forEach((b) => {
       const dl = b.querySelector(".dl");
       playBtn.addEventListener("click", () => play(name, { pan: panFor(b) }));
       b.addEventListener("pointerenter", () => { if (ui.hover) play(name, { pan: panFor(b) }); });
-      playBtn.addEventListener("focus", () => { if (ui.hover) play(name, { pan: panFor(b) }); });
+      /* a mouse click focuses too, and already sounds */
+      playBtn.addEventListener("focus", () => { if (ui.hover && playBtn.matches(":focus-visible")) play(name, { pan: panFor(b) }); });
       dl.addEventListener("click", () => {
         play(name); /* preview exactly what the file will contain */
         exportCue(name, dl);
@@ -1158,6 +1162,21 @@ document.addEventListener("keydown", (e) => {
   if (cue) { play(cue); e.preventDefault(); }
 });
 
+/* anything set() would read a sound from; a name alone is not a sound set */
+const SET_KEYS = ["cues", "transform", "pitch", "attack", "decay", "send", "noiseLvl", "noiseF", "q", "shimmer", "wave"];
+function isSetShape(o) {
+  return !!o && typeof o === "object" && !Array.isArray(o) && SET_KEYS.some((k) => k in o);
+}
+/* a set named after a built-in theme would be mistaken for it on reload */
+function applySet(st) {
+  set({ theme: themes.includes(st.name) ? Object.assign({}, st, { name: st.name + " set" }) : st });
+}
+/* a shared link stays in the address bar only until the visitor changes what it loaded */
+let hashSettled = false;
+function dropHash(prefix) {
+  if (hashSettled && location.hash.startsWith(prefix)) history.replaceState(null, "", location.pathname + location.search);
+}
+
 /* sound-set helpers & in-page undo (shared between inspector theme switcher and designer) */
 function isCustomSet(st) {
   return !!st && (Object.keys(st.cues || {}).length > 0 || !themes.includes(st.name));
@@ -1186,19 +1205,25 @@ function offerSetUndo(where, prevSet, message) {
   u.msg.textContent = message;
   u.bar.hidden = false;
 }
+/* the bar hides with the focused button in it, so hand focus to a neighbor */
+function leaveUndoBar(u) {
+  clearSetUndo();
+  (u === undoBars.set ? document.getElementById("set-clear")
+    : document.querySelector('#theme-seg [aria-pressed="true"]') || document.querySelector("#theme-seg button")).focus();
+}
 Object.values(undoBars).forEach((u) => {
   if (!u.bar) return;
   u.btn.addEventListener("click", () => {
     if (!undoSnapshot) return;
     const restore = undoSnapshot;
-    clearSetUndo();
-    if (isCustomSet(restore)) set({ theme: restore });
+    if (isCustomSet(restore)) applySet(restore);
     else set({ theme: restore.name || "default" });
     ui.theme = get().theme;
     play("on");
     if (onSetChanged) onSetChanged();
+    leaveUndoBar(u);
   });
-  u.dismiss.addEventListener("click", () => { clearSetUndo(); play("tick"); });
+  u.dismiss.addEventListener("click", () => { leaveUndoBar(u); play("tick"); });
 });
 
 /* theme switcher */
@@ -1227,7 +1252,7 @@ Object.values(undoBars).forEach((u) => {
       if (onSetChanged) onSetChanged();
       else drawEnvelopes(); /* the chips reshape with the sound */
       if (wiped) offerSetUndo("theme", prev, "Switched to " + b.textContent + " \u2014 cleared " + describeSet(prev) + ".");
-      else clearSetUndo();
+      /* otherwise leave any offer standing: trying a second theme must not cost the set */
       /* a two-part preview: one noise-led cue, one tone-led cue */
       play("thock");
       setTimeout(() => play("chime"), 220);
@@ -1805,6 +1830,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
 
   let saveT = 0;
   function changed(replay) {
+    dropHash("#spec=");
     if (replay !== false) audition();
     scheduleEnv();
     clearTimeout(saveT);
@@ -1833,6 +1859,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       lab.textContent = label;
       const out = document.createElement("output");
       out.setAttribute("for", inputId);
+      out.setAttribute("aria-live", "off"); /* the slider already announces its value */
       const reroll = document.createElement("button");
       reroll.type = "button";
       reroll.className = "dz-reroll";
@@ -1991,6 +2018,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       lab.textContent = label;
       const out = document.createElement("output");
       out.setAttribute("for", inputId);
+      out.setAttribute("aria-live", "off");
       head.appendChild(lab); head.appendChild(out);
       const input = document.createElement("input");
       input.type = "range";
@@ -2262,6 +2290,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
         play("whoosh");
         refreshSetUI();
         offerSetUndo("set", prev, "Removed \u201c" + n + "\u201d override.");
+        undoBars.set.btn.focus(); /* the button that had focus is gone */
       });
       chip.appendChild(editBtn);
       chip.appendChild(rmBtn);
@@ -2273,9 +2302,10 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     opts = opts || {};
     const st = getSet();
     const names = Object.keys(st.cues);
-    setStatus.textContent = names.length
+    const status = names.length
       ? names.length + " override" + (names.length > 1 ? "s" : "") + ": " + names.slice(0, 4).join(", ") + (names.length > 4 ? "\u2026" : "")
       : "no overrides yet";
+    if (setStatus.textContent !== status) setStatus.textContent = status; /* a live region: rewriting repeats it */
     renderOverrides(names);
     const cur = get().theme;
     ui.theme = cur;
@@ -2287,6 +2317,8 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       setNameEl.value = isCustomSet(st) ? st.name : "";
     }
     if (!opts.skipEnvelopes) drawEnvelopes(); /* the board honors overrides - keep its envelopes honest */
+    if (opts.skipSave) return;
+    dropHash("#set=");
     const keep = names.length > 0 || !themes.includes(cur);
     store.save({ theme: themes.includes(cur) ? cur : "default", soundSet: keep ? st : null });
   }
@@ -2298,7 +2330,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
       const st = getSet();
       if (raw) {
         st.name = raw.slice(0, 40);
-        set({ theme: st });
+        applySet(st);
         refreshSetUI({ keepNameInput: true, skipEnvelopes: true });
       } else if (Object.keys(st.cues).length > 0 || Object.keys(st.transform || {}).length > 0) {
         st.name = "custom set";
@@ -2318,7 +2350,7 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     else if (themes.includes(merged.name)) merged.name = "custom set"; /* a modified identity is no longer the preset */
     merged.cues[setCue.value] = current();
     clearSetUndo();
-    set({ theme: merged });
+    applySet(merged);
     play(setCue.value);
     refreshSetUI();
   });
@@ -2343,11 +2375,13 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     r.onload = () => {
       try {
         const parsed = JSON.parse(r.result);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid");
+        if (!isSetShape(parsed)) throw new Error("invalid");
+        const prev = getSet();
         clearSetUndo();
-        set({ theme: parsed });
+        applySet(parsed);
         play("switch");
         refreshSetUI();
+        if (isCustomSet(prev)) offerSetUndo("set", prev, "Imported " + describeSet(getSet()) + " in place of " + describeSet(prev) + ".");
       } catch (e) {
         play("error");
         setStatus.textContent = "could not import that file \u2014 expected a sound set JSON";
@@ -2385,22 +2419,26 @@ if (window.matchMedia("(pointer:coarse)").matches) {
   });
 
   /* restore the identity & design from URL hash (#set= / #spec=), or saved state */
-  const VALID_SET_KEYS = ["cues", "transform", "name", "pitch", "attack", "decay", "send", "noiseLvl", "noiseF", "q", "shimmer", "wave"];
   function applyHash(isLoad) {
     if (location.hash.startsWith("#set=")) {
       const parsed = decodeHashPayload(location.hash.slice(5));
-      const hasShape = parsed && typeof parsed === "object" && !Array.isArray(parsed) && VALID_SET_KEYS.some((k) => k in parsed);
-      if (hasShape) {
-        set({ theme: parsed });
+      if (isSetShape(parsed)) {
+        const prev = isLoad && saved.soundSet ? saved.soundSet : getSet();
+        clearSetUndo();
+        applySet(parsed);
         const loaded = getSet();
         const count = Object.keys(loaded.cues).length;
         const detail = count ? " (" + count + " override" + (count > 1 ? "s" : "") + ")" : "";
-        showLinkNotice("Shared sound set", "Loaded sound set \u201c" + loaded.name + "\u201d" + detail + ".", true);
-        if (!isLoad) refreshSetUI();
-      } else {
-        showLinkNotice("Invalid link", "This sound set link could not be loaded \u2014 it looks incomplete or corrupted.", false);
+        /* opening a link must not cost visitors their own set: it stays saved until they change this one */
+        const own = isCustomSet(prev) && JSON.stringify(prev) !== JSON.stringify(loaded);
+        showLinkNotice("Shared sound set", "Loaded sound set \u201c" + loaded.name + "\u201d" + detail + "." +
+          (own ? " Yours is kept until you change this one." : ""), true);
+        refreshSetUI({ skipSave: own, skipEnvelopes: isLoad });
+        if (own) offerSetUndo("set", prev, "Loaded " + describeSet(loaded) + " in place of " + describeSet(prev) + ".");
+        return "set";
       }
-      return "set";
+      showLinkNotice("Invalid link", "This sound set link could not be loaded \u2014 it looks incomplete or corrupted.", false);
+      return "bad-set";
     }
     if (location.hash.startsWith("#spec=")) {
       const parsed = decodeHashPayload(location.hash.slice(6));
@@ -2420,10 +2458,10 @@ if (window.matchMedia("(pointer:coarse)").matches) {
   }
 
   const hashResult = applyHash(true);
-  if (hashResult !== "set" && saved.soundSet) {
-    try { set({ theme: saved.soundSet }); } catch (e) { /* stale */ }
+  if (hashResult !== "set") {
+    if (saved.soundSet) try { applySet(saved.soundSet); } catch (e) { /* stale */ }
+    refreshSetUI({ skipEnvelopes: true });
   }
-  refreshSetUI({ skipEnvelopes: true });
 
   /* initial state: URL hash > saved design > the "on" cue */
   const initial = Array.isArray(hashResult) ? hashResult : null;
@@ -2433,7 +2471,8 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     setCue.value = (saved.setCue && cues[saved.setCue]) ? saved.setCue : "on";
     loadBase(initial);
   } else if (saved.dzBase) {
-    dz.base = normalizeSpec(saved.dzBase);
+    /* layer edits live in dzSpec, and entering layer mode derives from the base */
+    dz.base = normalizeSpec(saved.dzMode === "layers" && saved.dzSpec ? saved.dzSpec : saved.dzBase);
     if (saved.dzMacros) dz.macros = Object.assign({ pitch: 0, length: 1, air: 1, space: 1 }, saved.dzMacros);
     dz.spec = saved.dzSpec ? normalizeSpec(saved.dzSpec) : JSON.parse(JSON.stringify(dz.base));
     if (saved.dzMode === "layers") setMode("layers", true); else renderMacros();
@@ -2445,7 +2484,8 @@ if (window.matchMedia("(pointer:coarse)").matches) {
     setCue.value = "on";
     loadBase(getSpec("on"));
   }
-  window.addEventListener("hashchange", () => applyHash(false));
+  hashSettled = true;
+  window.addEventListener("hashchange", () => { hashSettled = false; applyHash(false); hashSettled = true; });
 })();
 
 /* FAQ answers open and close like any other binary state */

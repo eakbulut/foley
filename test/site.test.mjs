@@ -122,24 +122,18 @@ test("designer exposes set name field, Copy set code button, and single-override
 test("Air disables on cues without noise/cluster and Space works on dry cues while preserving neutral", () => {
   assert.ok(script.includes("function hasAirLayer(") && script.includes("input.disabled = disabled"), "Air disable guard missing");
   assert.ok(script.includes("function isDrySpec("), "dry-cue Space detection missing");
-  /* verify the dry-cue Space formula directly across all 30 built-in cues */
+  /* run the page's own derive(), not a copy of it */
+  const body = script.slice(script.indexOf("function hasAirLayer("), script.indexOf("function current()"));
+  const run = new Function("normalizeSpec", "dz", body + "; return derive();");
+  const derive = (base, m) => run(normalizeSpec, { base, macros: { pitch: 0, length: 1, air: 1, space: 1, ...m } });
   for (const name of Object.keys(cues)) {
     const base = getSpec(name);
-    const dry = base.every((l) => !(l.send > 0));
-    const neutral = normalizeSpec(base.map((l) => Object.assign({}, l, { send: dry ? (1 > 1 ? 0 : 0) : l.send * 1 })));
-    assert.equal(JSON.stringify(neutral), JSON.stringify(base), `${name}: neutral Space must not alter the cue`);
-    if (dry) {
-      const wet = normalizeSpec(base.map((l) => Object.assign({}, l, { send: +(0.6 * (2 - 1)).toFixed(3) })));
-      assert.ok(wet.every((l) => l.send > 0), `${name}: raised Space on dry cue must produce nonzero send`);
+    assert.deepEqual(derive(base), base, `${name}: neutral dials must not alter the cue`);
+    if (base.every((l) => !(l.send > 0))) {
+      assert.ok(derive(base, { space: 2 }).every((l) => l.send > 0), `${name}: raised Space must add room to a dry cue`);
     }
+    assert.ok(derive(base, { air: 0 }).every((l) => l.kind === "tone" || l.peak === 0), `${name}: Air at 0 must silence noise`);
   }
-});
-
-test("hash links (#set= and #spec=) show a dismissible text-only notice and handle malformed links", () => {
-  assert.ok(page.includes('id="link-notice"'), "shared-link notice missing");
-  assert.ok(script.includes("linkNoticeMsg.textContent = msg"), "link notice must insert untrusted text via textContent");
-  assert.ok(!script.includes("linkNoticeMsg.innerHTML"), "link notice must never use innerHTML");
-  assert.ok(script.includes("Shared sound set") && script.includes("Shared cue") && script.includes("Invalid link"), "hash link states incomplete");
 });
 
 test("all exports derive filenames from the active set name", () => {
@@ -148,4 +142,25 @@ test("all exports derive filenames from the active set name", () => {
   assert.ok(script.includes('activePrefix() + "-cues.zip"'), "zip export must follow active set name");
   assert.ok(script.includes('pref + "-sprite.wav"') && script.includes('pref + "-sprite.json"'), "sprite export must follow active set name");
   assert.ok(script.includes('activePrefix() + "-custom.wav"') && script.includes('activePrefix() + "-custom.json"'), "designer exports must follow active set name");
+});
+
+test("a sound set needs a sound: names and package files are rejected", () => {
+  const src = script.match(/const SET_KEYS[\s\S]*?\n\}/)[0];
+  const isSetShape = new Function(src + "; return isSetShape;")();
+  for (const bad of [null, [], "x", {}, { name: "foley", version: "1.0.0" }]) assert.equal(isSetShape(bad), false);
+  for (const good of [{ cues: {} }, { transform: { pitch: 1 } }, { pitch: 0.8 }]) assert.equal(isSetShape(good), true);
+});
+
+test("names inherited from Object are neither cues nor themes", async () => {
+  const f = await import("../src/foley.js?inherited");
+  f.set({ theme: { name: "x", cues: { constructor: getSpec("tick"), toString: getSpec("tick") } } });
+  assert.deepEqual(f.getSet().cues, {});
+  f.set({ theme: "constructor" });
+  assert.equal(f.get().theme, "x");
+  assert.equal(f.getSpec("constructor"), null);
+});
+
+test("value readouts are not live regions", () => {
+  for (const tag of page.match(/<output [^>]*>/g)) assert.ok(tag.includes('aria-live="off"'), tag);
+  assert.equal((script.match(/createElement\("output"\)/g) || []).length, (script.match(/out\.setAttribute\("aria-live", "off"\)/g) || []).length);
 });

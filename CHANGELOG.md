@@ -10,7 +10,7 @@
 - **React and Vue**: a bare `data-foley-press` in JSX, which React writes as `"true"`, now plays the default cue. The types come from the core. In strict TypeScript, `play()` may return `undefined`, so write `play("loading")?.stop()`.
 - **Vue**: `v-foley:hover`, `:press` and `:release` without a value play their own default cue instead of `tap`, and `v-foley:toggle` plays `on` or `off` from the control's state rather than listening for the native event. With `hover`, `press`, `release`, `toggle` and `type`, nested directives play only the nearest one, `.stop` on their event silences them, and using one binds the page even without the plugin.
 - Docs: a Next.js setup, a saved mute setting, and safe use during server rendering.
-- Demo: better keyboard and screen reader support, a mute that is remembered, and fixes to the Cue Designer's sound sets.
+- Demo: better keyboard and screen reader support, and a mute that is remembered. Your saved sound set now survives shared links, imports, theme changes and reloads, with an undo when one replaces it.
 
 
 ## 2.9.0

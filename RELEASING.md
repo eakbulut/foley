@@ -15,6 +15,10 @@ What the tests cannot judge — review by hand, every release:
    the *advice* still what an agent should do? (e.g. "prefer adjusting an existing cue".)
 4. **CHANGELOG entry reads like release notes,** not a commit list.
 
+Changed the page? Run `npm run check:page` too. It drives the real demo in headless Chrome
+(set `CHROME` if yours is somewhere unusual) and covers what reading the source cannot:
+undo, reload, shared links, focus and how many cues a gesture plays.
+
 ## The mechanical steps
 
 ```sh

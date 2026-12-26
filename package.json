@@ -20,6 +20,7 @@
   "sideEffects": false,
   "scripts": {
     "test": "node --test",
+    "check:page": "node scripts/check-page.mjs",
     "build": "node scripts/build-standalone.mjs",
     "demo": "npx serve .",
     "docs": "node scripts/build-docs.mjs"
