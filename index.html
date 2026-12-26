@@ -1503,19 +1503,14 @@ async function exportCue(name, btn) {
   });
 })();
 
-/* demo: switch (uses aria-checked + data-foley-toggle; bridges older engines without double-firing) */
+/* demo: switch (data-foley-toggle reads the aria-checked this sets) */
 (function switchDemo() {
   const sw = document.getElementById("demo-switch");
   const st = document.getElementById("switch-status");
-  const bindReadsChecked = /aria-checked/.test(String(bind));
-  sw.addEventListener("click", (e) => {
+  sw.addEventListener("click", () => {
     const onNow = sw.getAttribute("aria-checked") !== "true";
     sw.setAttribute("aria-checked", String(onNow));
     st.textContent = "notifications " + (onNow ? "on" : "off");
-    if (!bindReadsChecked) {
-      e.stopPropagation();
-      play(onNow ? "on" : "off", { pan: panFor(sw) });
-    }
   });
 })();
 
