@@ -19,6 +19,17 @@ In React, prefer `@foleyjs/react`: `const { play } = useFoley({ volume: 0.7 })` 
 binds on mount and re-exports the core. In Vue 3, prefer `@foleyjs/vue`:
 `app.use(FoleyPlugin, { volume: 0.7 })`, then `<button v-foley="'success'">`.
 
+In Next.js, call it once from a client component and render that in the root layout.
+Server Components can carry `data-foley-*` attributes; files that call `play()` from a
+handler need `"use client"`.
+
+```tsx
+// app/foley.tsx
+"use client";
+import { useFoley } from "@foleyjs/react";
+export function Foley() { useFoley({ volume: 0.7 }); return null; }
+```
+
 ## Preferred: declarative attributes
 
 Add attributes to existing markup; do not add event listeners for sounds the
@@ -26,13 +37,27 @@ attributes already cover.
 
 | Attribute | Fires on | Default cue |
 | --- | --- | --- |
-| `data-foley-press` + `data-foley-release` | pointerdown / pointerup | press / release |
+| `data-foley-press` + `data-foley-release` | pointerdown / pointerup, Enter or Space down / up | press / release |
 | `data-foley-click` | click | tap |
-| `data-foley-toggle` | click (reads `aria-pressed`) | on / off |
+| `data-foley-toggle` | click (reads the control's state) | on / off |
 | `data-foley-hover` | pointerenter + keyboard focus | tick |
 | `data-foley-type` | keydown (Enter → complete) | thock |
 
-Any attribute takes a cue name as its value: `data-foley-click="success"`.
+Any attribute except `-toggle` takes a cue name as its value: `data-foley-click="success"`.
+
+- Keyboard press/release is built in: Enter and Space on button-like controls, Enter only
+  on links, Space only on checkbox/radio/switch. Do not add key handlers for it. Text
+  entry, key repeat, and disabled controls are ignored.
+- `data-foley-toggle` reads, in order: native `.checked`, `aria-checked`, `aria-pressed`,
+  `aria-expanded`. Your code must update that state in its click handler:
+
+```js
+const button = document.querySelector("[data-foley-toggle]");
+button?.addEventListener("click", () => {
+  const pressed = button.getAttribute("aria-pressed") === "true";
+  button.setAttribute("aria-pressed", String(!pressed));
+});
+```
 
 ## Elements appearing, leaving, and changing state: observe()
 
@@ -54,7 +79,7 @@ bind(); observe();   // observe() is opt-in; bind() does not start it
 
 - Only changes *after* the call fire; the initial render is silent.
 - `-change` watches `aria-expanded`, `aria-selected`, `aria-checked`, `aria-pressed`,
-  `open`, `data-state` — not `class`. If your component signals state with a class,
+  `open`, `data-state` — not `class`, and only when the value really changed. If your component signals state with a class,
   add `data-state` alongside it rather than asking for class watching.
 - Exits play centered; a removed element has no position to derive a pan from.
 - Rendering a long list fires one cue, not one per row — the 60ms cooldown handles it.
@@ -73,7 +98,7 @@ play("complete");  // a long task finishing
 
 const h = play("loading", { loop: true }); // repeats until stopped
 await work();
-h.stop();          // ~20ms fade; then play("complete")
+h?.stop();         // ~20ms fade; then play("complete")
                    // loops go quiet while the tab is hidden, and resume on return -
                    // you do not need a visibilitychange listener for this
 set({ duck: 0.3 }); // attenuate everything while a video/call plays; duck: 1 restores
@@ -114,24 +139,32 @@ the same value. Exports (`toWav`, `toSprite`) are always centered.
 
 1. Call `bind()` exactly once, at startup. It delegates, so markup rendered later
    (modals, routes, list items) is already covered — do NOT re-bind after renders,
-   and do not add your own listeners for attributes bind() handles.
+   and do not add your own listeners for attributes bind() handles. `bind(root)` stays
+   inside `root`.
 2. Never gate `play()` behind your own throttling — the engine has a 60ms
    per-cue cooldown and a master limiter built in.
 3. Do not preload, fetch, or bundle sound files for these cues; they are synthesized.
 4. Audio requires a user gesture; `bind()` installs the unlock listener. Do not
-   autoplay cues on page load.
-5. Respect users: expose a mute (`set({ muted: true })`) in app settings.
-6. WAV assets for native/video use: `const blob = await toWav("chime")`.
-7. Custom sounds: see "Custom sound specs" below. Prefer adjusting an existing cue
+   autoplay cues on page load: before audio is allowed, only the latest one-shot is held,
+   for under a second. `on("unlock", cb)` fires when audio is really running.
+5. Respect users: expose a mute (`set({ muted: true })`) in app settings. Foley does not
+   store it; use the README's "Remember a mute choice" recipe, from an effect or mount hook.
+6. WAV assets for native/video use: `const blob = await toWav("chime")`. Exports are
+   repeatable in the same browser and never cut off.
+7. `play()`, `playSpec()`, `bind()`, and `observe()` are no-ops during server rendering;
+   do not wrap them in `typeof window` checks. `set()` still works there, and its state is
+   shared by every request, so never apply per-user settings in server code.
+8. Custom sounds: see "Custom sound specs" below. Prefer adjusting an existing cue
    over building from scratch; the built-ins are tuned.
 
 ## Custom sound specs
 
 Every cue is data: an array of layers. `getSpec(name)` returns an editable copy;
 `playSpec(spec)` plays it (validated and clamped first — max 8 layers);
-`toWavSpec(spec)` renders it to a WAV Blob. Layer shapes:
+`toWavSpec(spec)` renders it to a WAV Blob. Layer shapes (every field is required in
+TypeScript):
 
-```js
+```
 { kind: "tone",  at: 0,    wave: "sine|triangle|square|sawtooth",
   f: 440, f2: null,        // Hz; set f2 for a pitch sweep (40–8000)
   glide: 0.06,             // sweep time, s
@@ -155,9 +188,9 @@ Common adjustments, expressed as spec edits:
 - **More distant**: raise `send` on each layer (the room itself is `set({ space })`).
 
 ```js
-import { getSpec, playSpec, toWavSpec } from "@foleyjs/core";
+import { getSpec, playSpec } from "@foleyjs/core";
 const s = getSpec("success");
-s.forEach((l) => { l.d *= 1.4; if (l.f) l.f *= 0.84; });  // longer, ~3 st lower
+s.forEach((l) => { l.d *= 1.4; if (l.kind !== "cluster") l.f *= 0.84; });  // longer, ~3 st lower
 playSpec(s);
 ```
 
