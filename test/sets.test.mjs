@@ -62,6 +62,6 @@ test("every override target in a full-coverage set is honored", () => {
   const all = {};
   for (const n of Object.keys(cues)) all[n] = getSpec(n);
   set({ theme: { name: "Everything", cues: all } });
-  assert.equal(Object.keys(getSet().cues).length, 28);
+  assert.equal(Object.keys(getSet().cues).length, 30);
   reset();
 });

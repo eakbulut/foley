@@ -223,7 +223,7 @@ A printed palette: white stock, near-black ink, one process yellow, and seven fl
 
 A comic page on a 1280px max-width `wrap` with 24px side padding (12px under 600px). Every gap between panels, at every level, is the one gutter `--gut` (14px; 10px under 600px). The splash is two panels at 5:7; the letters strip is a 220px caption panel beside the balloon track; the cue board is a 190px family head plus four tiles per row, seven rows; the playground is a 4x2 page; the closing spread is 7:5. Section bands sit one gutter apart with 64px top padding (44px compact).
 
-Columns are explicit counts that divide the item count (4 to 2 to 1 for eight demos; four tiles per family become two with the head spanning the row at 960px). Every grid track is `minmax(0, ...)` and every panel carries `min-width: 0`.
+Columns are explicit counts that divide the item count (4 to 2 to 1 for eight demos; one tile per cue in a family, then two across at 960px with the head and any odd last tile spanning the row). Every grid track is `minmax(0, ...)` and every panel carries `min-width: 0`.
 
 Breakpoints shed, they do not wrap: at 1040px the agents.md link leaves the masthead, at 920px the nav collapses into a menu, at 960px two-column spreads stack, at 600px the gutter tightens and family descriptions drop, at 380px the version box goes.
 

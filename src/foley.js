@@ -1,6 +1,6 @@
 /* ============================================================
    foley — sound effects for the interface, performed live.
-   28 interaction cues synthesized with Web Audio.
+   30 interaction cues synthesized with Web Audio.
    Zero dependencies. Zero audio files. MIT.
    https://github.com/eakbulut/foley
    ============================================================ */
@@ -245,7 +245,7 @@ function runSpec(spec, t0) {
   }
 }
 
-/* ---------------- the 28 cues ---------------- */
+/* ---------------- the 30 cues ---------------- */
 const CUES = {
   /* pointer */
   tick:    { cat: "pointer", key: "1", ds: "a grain as the pointer crosses", spec: [
@@ -317,6 +317,18 @@ const CUES = {
     L("tone", 0, { wave: "triangle", f: 160, f2: 120, glide: 0.05, a: 0.004, d: 0.08, peak: 0.26, send: 0 }),
     L("noise", 0, { filter: "lowpass", f: 400, f2: null, glide: 0.1, q: 1, a: 0.002, d: 0.04, peak: 0.14, send: 0 }),
   ]},
+  /* measured from real flushes: a wideband roar over fixed bowl tones near 290, 600
+     and 1300 Hz, then one last swallow. Sweeping the bowl tones makes it a whoosh. */
+  delete:  { cat: "feedback", key: "L", ds: "a flush, and it is gone", spec: [
+    L("noise", 0, { filter: "lowpass", f: 320, f2: null, glide: 0.05, q: 1, a: 0.004, d: 0.06, peak: 0.2, send: 0 }),
+    L("noise", 0.03, { filter: "bandpass", f: 1500, f2: 2300, glide: 0.14, q: 0.3, a: 0.05, d: 0.9, peak: 0.135, send: 0.1 }),
+    L("noise", 0.05, { filter: "highpass", f: 3600, f2: null, glide: 0.05, q: 0.7, a: 0.06, d: 0.42, peak: 0.042, send: 0 }),
+    L("noise", 0.03, { filter: "bandpass", f: 290, f2: null, glide: 0.05, q: 4, a: 0.03, d: 0.75, peak: 0.225, send: 0 }),
+    L("noise", 0.03, { filter: "bandpass", f: 600, f2: null, glide: 0.05, q: 6, a: 0.04, d: 0.8, peak: 0.225, send: 0 }),
+    L("noise", 0.15, { filter: "bandpass", f: 1300, f2: 1650, glide: 0.2, q: 5, a: 0.09, d: 0.4, peak: 0.2, send: 0 }),
+    L("cluster", 0.07, { n: 8, step: 0.036, fMin: 260, fMax: 900, d: 0.04, peak: 0.0124, send: 0.1, seed: 5 }),
+    L("noise", 0.35, { filter: "bandpass", f: 330, f2: 820, glide: 0.1, q: 6, a: 0.065, d: 0.06, peak: 0.225, send: 0 }),
+  ]},
 
   /* notify */
   chime:   { cat: "notify", key: "U", ds: "a struck bar with partials", spec: bellLayers(0, 880, 0.14, 0.7, 0.45) },
@@ -343,6 +355,18 @@ const CUES = {
   rise:    { cat: "motion", key: "F", ds: "something lifting off", spec: [
     L("tone", 0, { wave: "sine", f: 210, f2: 860, glide: 0.18, a: 0.004, d: 0.2, peak: 0.13, send: 0.25 }),
     L("noise", 0.1, { filter: "bandpass", f: 2400, f2: 5200, glide: 0.1, q: 1, a: 0.002, d: 0.1, peak: 0.05, send: 0 }),
+  ]},
+  /* measured from a tape rewind: the whine arches up and back down, and the two reel
+     voices sit 17 Hz apart to give it that rewind's flutter. The click is the stop button. */
+  undo:    { cat: "motion", key: "Z", ds: "a tape spun backwards", spec: [
+    L("tone", 0, { wave: "sawtooth", f: 390, f2: 970, glide: 0.1, a: 0.08, d: 0.08, peak: 0.052, send: 0 }),
+    L("tone", 0, { wave: "sawtooth", f: 407, f2: 987, glide: 0.1, a: 0.08, d: 0.08, peak: 0.018, send: 0 }),
+    L("tone", 0.095, { wave: "sawtooth", f: 970, f2: 430, glide: 0.13, a: 0.025, d: 0.32, peak: 0.052, send: 0 }),
+    L("tone", 0.095, { wave: "sawtooth", f: 987, f2: 447, glide: 0.13, a: 0.025, d: 0.32, peak: 0.018, send: 0 }),
+    L("noise", 0, { filter: "bandpass", f: 900, f2: 4800, glide: 0.1, q: 0.8, a: 0.09, d: 0.06, peak: 0.136, send: 0 }),
+    L("noise", 0.09, { filter: "bandpass", f: 4800, f2: 1200, glide: 0.13, q: 0.8, a: 0.025, d: 0.19, peak: 0.136, send: 0 }),
+    L("noise", 0.24, { filter: "bandpass", f: 1700, f2: null, glide: 0.05, q: 1.2, a: 0.001, d: 0.016, peak: 0.224, send: 0 }),
+    L("tone", 0.24, { wave: "triangle", f: 190, f2: null, glide: 0.05, a: 0.002, d: 0.03, peak: 0.04, send: 0 }),
   ]},
 
   /* state */
@@ -573,7 +597,8 @@ function validPos(p) {
     to every data-foley-* cue - use it when you call play() yourself. */
 export function panFor(el) {
   const lz = T.settings.localize;
-  if (!lz || !el || typeof el.getBoundingClientRect !== "function") return 0;
+  /* a removed element measures as all zeros, which would pan hard left */
+  if (!lz || !el || el.isConnected === false || typeof el.getBoundingClientRect !== "function") return 0;
   const r = el.getBoundingClientRect();
   return clampPan(((r.left + r.width / 2) / window.innerWidth * 2 - 1) * lz);
 }
@@ -706,6 +731,17 @@ function cueAt(el, attr, fallback) {
   return name && name !== "true" ? name : fallback;
 }
 
+/* Enter can move focus (even outside root) or remove the button before keyup.
+   Remember the release cue and its place, and forget them if the window loses the keyup.
+   Shared by every root, so binding another one adds no listeners and holds nothing. */
+const keys = new Map();
+function clearKeys() { keys.clear(); }
+function releaseKey(e) {
+  const release = keys.get(e.key);
+  keys.delete(e.key);
+  if (release) play(release.cue, { pan: release.pan });
+}
+
 /** Wire every data-foley-* attribute under root (default: document).
     Attributes: data-foley-hover, -press, -release, -click, -toggle, -type. Safe to call again.
     Delegated, so markup added later - modals, routes, list items - is covered too:
@@ -720,10 +756,12 @@ export function bind(root) {
   root._fyBound = 1;
 
   /* the nearest ancestor of the event target carrying this attribute, if any.
+     An app handler may have removed the element already, so rule out ancestors of
+     root rather than asking root to contain it.
      Attribute names stay literal here so the docs guards can enumerate them. */
   const hit = (e, sel) => {
     const el = e.target.closest && e.target.closest(sel);
-    return el && root.contains(el) ? el : null;
+    return el && (el === root || !el.contains(root)) ? el : null;
   };
   const at = (el, attr, fallback, opts) =>
     play(cueAt(el, attr, fallback), Object.assign({ pan: panFor(el) }, opts));
@@ -741,14 +779,18 @@ export function bind(root) {
     if (c) at(c, "data-foley-click", "tap");
     const t = hit(e, "[data-foley-toggle]");   /* an element may carry both; both should sound */
     if (!t) return;
-    /* A label click precedes the forwarded click on its control. Only the
-       latter sees the new checked state. */
-    const input = e.target;
-    const control = hit(e, "label")?.control;
-    if (control && input !== control) return;
-    const on = input.matches("input[type=checkbox],input[type=radio]") ? input.checked :
-      (t.getAttribute("aria-checked") ?? t.getAttribute("aria-pressed") ?? t.getAttribute("aria-expanded")) === "true";
-    play(on ? "on" : "off", { pan: panFor(t) });
+    /* Clicking a label's text sends a second click to its control. If that one
+       reaches this toggle too, wait for it: only it sees the new checked state. */
+    const input = e.target, label = hit(e, "label"), control = label && label.control;
+    if (control && t.contains(control) && !control.contains(input)) return;
+    const native = input.matches("input[type=checkbox],input[type=radio]");
+    if (native && e.defaultPrevented) return; /* the browser will undo the change */
+    /* a scripted click gets here before the framework has rendered the new state */
+    queueMicrotask(() => {
+      const on = native ? input.checked :
+        (t.getAttribute("aria-checked") || t.getAttribute("aria-pressed") || t.getAttribute("aria-expanded")) === "true";
+      play(on ? "on" : "off", { pan: panFor(t) });
+    });
   });
 
   function activates(e) {
@@ -763,15 +805,8 @@ export function bind(root) {
     return el.matches("button,input,summary");
   }
 
-  /* Enter can move focus (even outside root) or remove the button before keyup.
-     Remember the release cue and its place, and forget them if the window loses the keyup. */
-  const keys = new Map();
-  window.addEventListener("blur", () => keys.clear());
-  document.addEventListener("keyup", (e) => {
-    const release = keys.get(e.key);
-    keys.delete(e.key);
-    if (release) play(release.cue, { pan: release.pan });
-  }, true);
+  window.addEventListener("blur", clearKeys);
+  document.addEventListener("keyup", releaseKey, true);
   root.addEventListener("keydown", (e) => {
     if (activates(e)) {
       const rel = hit(e, "[data-foley-release]");
@@ -939,7 +974,7 @@ export async function toWavSpec(spec) {
   return encodeWav(trimAndNormalize(buf), 44100);
 }
 
-/** Render all 28 cues into one audio sprite: a single WAV Blob plus a map of
+/** Render all 30 cues into one audio sprite: a single WAV Blob plus a map of
     { name: { start, duration } } offsets in seconds. gap defaults to 50ms. */
 export async function toSprite(gap) {
   const g = gap != null ? gap : 0.05;

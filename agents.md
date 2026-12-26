@@ -1,6 +1,6 @@
 # Foley — instructions for AI coding agents
 
-Foley (`@foleyjs/core`) adds interaction sounds to web UIs. All 28 cues are
+Foley (`@foleyjs/core`) adds interaction sounds to web UIs. All 30 cues are
 synthesized live with Web Audio — there are no audio files to bundle or load.
 
 ## Install & initialize
@@ -129,10 +129,11 @@ the same value. Exports (`toWav`, `toSprite`) are always centered.
 - Button press feel: `press` + `release` (two-part), or `tap` (single)
 - Keystrokes: `thock` · Toggles/switches: `data-foley-toggle` (plays on/off)
 - Form success: `success` · validation failure: `error` · blocked action: `denied`
+- Deliberate removal: `delete` · stepping back: `undo`
 - Notifications: `ping` (light), `chime`/`bell` (important), `bubble` (chat)
 - Page/panel transitions: `swoosh`/`whoosh` · progress done: `complete`
 - Full list: tick hover glide pop · press release tap thock · on off switch latch ·
-  success error warning denied · chime ping bell bubble · swoosh whoosh drop rise ·
+  success error warning denied delete · chime ping bell bubble · swoosh whoosh drop rise undo ·
   loading ready complete sparkle
 
 ## Rules

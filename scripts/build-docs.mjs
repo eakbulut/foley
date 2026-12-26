@@ -19,7 +19,7 @@ export function buildDocs(outFile = join(root, "dist", "docs.html")) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foley docs: UI sound effects API, cues, themes, and sound sets</title>
-<meta name="description" content="Documentation for Foley, the JavaScript library of 28 UI sound effects synthesized with Web Audio: attributes, bind(), observe(), play(), themes, sound sets, React and Vue.">
+<meta name="description" content="Documentation for Foley, the JavaScript library of 30 UI sound effects synthesized with Web Audio: attributes, bind(), observe(), play(), themes, sound sets, React and Vue.">
 <link rel="canonical" href="https://usefoley.dev/docs.html">
 <meta property="og:title" content="Foley docs">
 <meta property="og:description" content="API, cues, themes, sound sets, and framework bindings for Foley.">

@@ -9,7 +9,7 @@ web
 ## What it is
 
 Foley (`@foleyjs/core`, plus `@foleyjs/react` and `@foleyjs/vue`) is a tiny,
-dependency-free JavaScript library of 28 UI interaction sounds in 7 families
+dependency-free JavaScript library of 30 UI interaction sounds in 7 families
 (pointer, press, toggle, feedback, notify, motion, state). Every cue is
 synthesized live with Web Audio at the instant of the action: no audio files, no
 network requests, no build step. Named for film foley artists, who perform sound
@@ -32,7 +32,7 @@ Two audiences, weighted equally:
 
 ## Product facts to preserve
 
-- 28 cues, 7 families, 4 themes. Marketing says "28 cues" exactly (tested).
+- 30 cues, 7 families, 4 themes. Marketing says "30 cues" exactly (tested).
 - Size claim lives in the version badge (`vX.Y.Z · N kB`, min+gzip) and is
   mirrored in the README; both are test-guarded.
 - Declarative `data-foley-*` attributes + `bind()` (delegated, keyboard focus),

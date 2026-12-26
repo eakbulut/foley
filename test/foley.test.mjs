@@ -11,16 +11,17 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 
 /* ---------- cue & family metadata integrity ---------- */
 
-test("exactly 28 cues", () => {
-  assert.equal(Object.keys(foley.cues).length, 28);
+test("exactly 30 cues", () => {
+  assert.equal(Object.keys(foley.cues).length, 30);
 });
 
-test("exactly 7 families, 4 cues each", () => {
+test("exactly 7 families, 4 cues each, 5 in feedback and motion", () => {
   const fams = Object.keys(foley.families);
   assert.equal(fams.length, 7);
   for (const f of fams) {
     const n = Object.values(foley.cues).filter((c) => c.family === f).length;
-    assert.equal(n, 4, `family "${f}" has ${n} cues, expected 4`);
+    const want = f === "feedback" || f === "motion" ? 5 : 4;
+    assert.equal(n, want, `family "${f}" has ${n} cues, expected ${want}`);
   }
 });
 
@@ -132,7 +133,7 @@ test("marketing cue count matches reality", () => {
   const page = read("index.html");
   const n = Object.keys(foley.cues).length;
   assert.ok(page.includes(n + " cues"), `demo should advertise "${n} cues"`);
-  assert.ok(!page.match(/\b(24|26|30) cues\b/), "stale cue count in demo copy");
+  assert.ok(!page.match(/\b(24|26|28) cues\b/), "stale cue count in demo copy");
 });
 
 /* ---------- the standalone build ---------- */

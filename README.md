@@ -6,18 +6,18 @@
 
 **Sound effects for the interface, performed live.** [Play the demo →](https://usefoley.dev/)
 
-Foley is a tiny, dependency-free library of **28 interaction sounds**, named for the film artists who perform footsteps and door-latches in sync with the picture. It does the same for your interface: every cue is synthesized with Web Audio at the instant of the action. No audio files, no network requests, no build step.
+Foley is a tiny, dependency-free library of **30 interaction sounds**, named for the film artists who perform footsteps and door-latches in sync with the picture. It does the same for your interface: every cue is synthesized with Web Audio at the instant of the action. No audio files, no network requests, no build step.
 
 Sibling to [Dolly](https://usedolly.dev) ([repo](https://github.com/eakbulut/dolly)), which does scroll-driven motion the same way — one attribute, no JavaScript.
 
-- **28 cues in 7 families** — pointer, press, toggle, feedback, notify, motion, state
+- **30 cues in 7 families** — pointer, press, toggle, feedback, notify, motion, state
 - **4 themes** — default, soft, mechanical, glass — or your own transform, or a full [sound set](#sound-sets)
 - **Cues are data** — edit any cue's layers with `getSpec()`/`playSpec()`, or visually in the [Cue Designer](https://usefoley.dev/#designer)
 - **7.6 kB** minified + gzipped for the whole API — 5.9 kB for the usual `bind` + `play` + `set`, since it tree-shakes; zero dependencies, one ES module
 - **Placed in space** — `pan` or 3D `pos` per play, or `set({ localize })` to pan every bound cue to where its element sits on screen
 - **Markup, not wiring** — `data-foley-*` attributes on the elements you already have; one `bind()` covers the whole page, including markup rendered later and keyboard use, and `observe()` sounds elements that appear or change state on their own
 - **Defensive by design** — master limiter, 60ms per-cue cooldown, ±30-cent humanization; loops go quiet in background tabs; `stop()` handles, looping, and ducking built in
-- **WAV export** — any cue, any custom design, or all 28 as an audio sprite with an offset map
+- **WAV export** — any cue, any custom design, or all 30 as an audio sprite with an offset map
 
 ## Install
 
@@ -127,16 +127,16 @@ page, and most apps only want interaction sounds.
   into one, so you don't need to throttle.
 - `observe()` returns a stop function, and is a no-op if called twice on the same root.
 
-## The 28 cues
+## The 30 cues
 
 | Family | Cues |
 | --- | --- |
 | Pointer | `tick` `hover` `glide` `pop` |
 | Press | `press` `release` `tap` `thock` |
 | Toggle | `on` `off` `switch` `latch` |
-| Feedback | `success` `error` `warning` `denied` |
+| Feedback | `success` `error` `warning` `denied` `delete` |
 | Notify | `chime` `ping` `bell` `bubble` |
-| Motion | `swoosh` `whoosh` `drop` `rise` |
+| Motion | `swoosh` `whoosh` `drop` `rise` `undo` |
 | State | `loading` `ready` `complete` `sparkle` |
 
 ## API
@@ -156,7 +156,7 @@ import { play, bind, set, get, toWav, unlock, getAnalyser, on, cues, families, t
 - **`playSpec(spec, { id?, pitch?, volume?, pan?, pos? })`** — play a custom spec; it is validated and clamped first.
 - **`toWavSpec(spec)` / `toBufferSpec(spec)`** — offline-render a custom spec.
 - **`normalizeSpec(spec)`** — the validator itself, for checking untrusted specs (max 8 layers, all params clamped).
-- **`toSprite(gap?)`** — all 28 cues in one WAV plus a `{ name: { start, duration } }` offset map, for game engines and audio-sprite players.
+- **`toSprite(gap?)`** — all 30 cues in one WAV plus a `{ name: { start, duration } }` offset map, for game engines and audio-sprite players.
 - **`toWav(name)`** — `Promise<Blob>`: offline-render a cue to 16-bit 44.1 kHz stereo WAV, honoring transpose, space, and theme. Exports skip humanization, so the same cue and settings give the same file in the same browser. Near-silence at the end is trimmed.
 - **`unlock()`** — resume/create the AudioContext from a user gesture.
 - **`getAnalyser()`** — the engine's `AnalyserNode` for scopes and meters, or `null` before unlock.
@@ -238,7 +238,7 @@ getSet();      // snapshot the active identity - JSON-safe, version it in your r
 
 ## Themes
 
-One setting reshapes all 28 cues — waveforms, envelopes, brightness, noise character, and reverb:
+One setting reshapes all 30 cues — waveforms, envelopes, brightness, noise character, and reverb:
 
 ```js
 set({ theme: "glass" }); // "default" | "soft" | "mechanical" | "glass"

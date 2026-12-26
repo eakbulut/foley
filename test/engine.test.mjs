@@ -24,7 +24,9 @@ class Element extends EventTarget {
   closest(sel) { return this.matches(sel) ? this : this.parent?.closest(sel); }
   contains(node) { return node === this || !!node.parent && this.contains(node.parent); }
   fire(type, target, props = {}) {
-    const e = Object.assign(new Event(type), props);
+    const { cancelled, ...rest } = props;
+    const e = Object.assign(new Event(type, { cancelable: true }), rest);
+    if (cancelled) e.preventDefault();
     Object.defineProperty(e, "target", { value: target });
     this.dispatchEvent(e);
   }
@@ -213,7 +215,89 @@ test("toggle prefers checked, then aria-checked, pressed, expanded", async (t) =
     el.checked = checked;
     clock.ms += 100;
     document.fire("click", el);
+    await null;
     assert.deepEqual(events.splice(0), [expected]);
+  }
+});
+
+test("toggle reads the state a scripted click's handler renders afterwards", async (t) => {
+  const { f, events } = await setup(t);
+  f.bind();
+  const el = new Element("span", { role: "switch", "aria-checked": "false", "data-foley-toggle": "" }, document);
+  document.fire("click", el);
+  el.attrs["aria-checked"] = "true";
+  await null;
+  assert.deepEqual(events, ["on"]);
+});
+
+test("a cancelled native checkbox stays silent", async (t) => {
+  const { f, events } = await setup(t);
+  f.bind();
+  const el = new Element("input", { type: "checkbox", "data-foley-toggle": "" }, document);
+  el.checked = true;
+  document.fire("click", el, { cancelled: true });
+  await null;
+  assert.deepEqual(events, []);
+});
+
+test("a click still sounds when its handler removed the element, centered", async (t) => {
+  const { f, events } = await setup(t);
+  f.bind();
+  const el = new Element("button", { "data-foley-click": "drop" }); /* no parent: detached */
+  document.fire("click", el);
+  assert.deepEqual(events, ["drop"]);
+  f.set({ localize: 1 });
+  el.isConnected = false;
+  el.getBoundingClientRect = () => ({ left: 0, width: 0 });
+  window.innerWidth = 1000;
+  assert.equal(f.panFor(el), 0);
+});
+
+test("a toggle inside or beside a label sounds its own click", async (t) => {
+  const { f, events, clock } = await setup(t);
+  f.bind();
+  const attrs = { "data-foley-toggle": "", "aria-checked": "true" };
+  const label = new Element("label", {}, document);
+  const radix = new Element("button", attrs, label);          /* the thumb is the target */
+  const base = new Element("span", attrs, label);             /* its hidden input is the control */
+  const hidden = new Element("input", { type: "checkbox" }, label);
+  const sibling = new Element("label", { "data-foley-toggle": "" }, document);
+  sibling.control = hidden;
+  for (const [target, control] of [[new Element("span", {}, radix), radix], [new Element("span", {}, base), hidden], [sibling, hidden]]) {
+    label.control = control;
+    clock.ms += 100;
+    document.fire("click", target);
+    await null;
+    assert.equal(events.splice(0).length, 1);
+  }
+});
+
+test("binding many roots adds no document listeners per root", async (t) => {
+  const { f } = await setup(t);
+  const seen = new Set();
+  for (const target of [document, window]) {
+    t.mock.method(target, "addEventListener", (type, fn, opts) => { seen.add(fn); });
+  }
+  f.bind(new Element("div", {}, document));
+  const once = seen.size;
+  f.bind(new Element("div", {}, document));
+  assert.equal(seen.size, once, "every global listener must be shared, or removed roots stay in memory");
+});
+
+test("keyup is captured, click is not, and pointerup may unlock", async (t) => {
+  const { f } = await setup(t);
+  const calls = [];
+  t.mock.method(document, "addEventListener", (type, fn, capture) => { calls.push(type + (capture ? ":capture" : "")); });
+  f.bind();
+  assert.ok(calls.includes("keyup:capture"), "an app stopping keyup would swallow the release");
+  assert.ok(calls.includes("pointerup:capture"), "touch unlocks audio on pointerup");
+  assert.ok(calls.includes("click") && !calls.includes("click:capture"), "toggles read state after the app updates it");
+});
+
+test("shipped source avoids ?. and ??, which older bundlers cannot parse", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const p of ["src/foley.js", "packages/react/src/index.js", "packages/vue/src/index.js"]) {
+    assert.doesNotMatch(readFileSync(new URL("../" + p, import.meta.url), "utf8"), /\?\.(?!\d)|\?\?/, p);
   }
 });
 
@@ -226,6 +310,7 @@ test("a wrapping label sounds only the forwarded click", async (t) => {
   clock.ms += 100;
   input.checked = true;
   document.fire("click", input);
+  await null;
   assert.deepEqual(events, ["on"]);
 });
 

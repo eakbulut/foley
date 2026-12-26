@@ -122,7 +122,7 @@ test("designer exposes set name field, Copy set code button, and single-override
 test("Air disables on cues without noise/cluster and Space works on dry cues while preserving neutral", () => {
   assert.ok(script.includes("function hasAirLayer(") && script.includes("input.disabled = disabled"), "Air disable guard missing");
   assert.ok(script.includes("function isDrySpec("), "dry-cue Space detection missing");
-  /* verify the dry-cue Space formula directly across all 28 built-in cues */
+  /* verify the dry-cue Space formula directly across all 30 built-in cues */
   for (const name of Object.keys(cues)) {
     const base = getSpec(name);
     const dry = base.every((l) => !(l.send > 0));

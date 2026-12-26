@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Foley: UI sound effects for JavaScript, synthesized live</title>
-<meta name="description" content="Add sound effects to any web interface. Foley is a tiny JavaScript library of 28 UI sounds synthesized live with Web Audio. No audio files. React and Vue too.">
+<meta name="description" content="Add sound effects to any web interface. Foley is a tiny JavaScript library of 30 UI sounds synthesized live with Web Audio. No audio files. React and Vue too.">
 <link rel="canonical" href="https://usefoley.dev/">
 <meta name="theme-color" content="#FFE01B">
 <meta property="og:site_name" content="Foley">
 <meta property="og:title" content="Foley: UI sound effects, performed live">
-<meta property="og:description" content="Comics had to draw the KA-CHUNK. Your buttons get to make it. 28 interface cues synthesized in the browser, no audio files anywhere.">
+<meta property="og:description" content="Comics had to draw the KA-CHUNK. Your buttons get to make it. 30 interface cues synthesized in the browser, no audio files anywhere.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://usefoley.dev/">
 <meta property="og:image" content="https://usefoley.dev/assets/og-image.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="The word THOCK lettered in comic sound-effect type above the Foley wordmark">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Foley: UI sound effects, performed live">
-<meta name="twitter:description" content="28 interface cues synthesized in the browser with Web Audio. No audio files, one attribute per button.">
+<meta name="twitter:description" content="30 interface cues synthesized in the browser with Web Audio. No audio files, one attribute per button.">
 <meta name="twitter:image" content="https://usefoley.dev/assets/og-image.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -27,7 +27,7 @@
 "license":"https://opensource.org/license/mit","isAccessibleForFree":true,
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "sameAs":["https://github.com/eakbulut/foley","https://www.npmjs.com/package/@foleyjs/core"],
-"description":"A tiny, dependency-free JavaScript library of 28 UI interaction sounds synthesized live with Web Audio. Declarative data-foley attributes, React and Vue bindings, a visual cue designer, WAV export, and sound sets."},
+"description":"A tiny, dependency-free JavaScript library of 30 UI interaction sounds synthesized live with Web Audio. Declarative data-foley attributes, React and Vue bindings, a visual cue designer, WAV export, and sound sets."},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Does Foley ship audio files?","acceptedAnswer":{"@type":"Answer","text":"No. Every cue is built at play time from Web Audio oscillators and filtered noise, so there is nothing to download, cache, or license."}},
 {"@type":"Question","name":"How do I add a sound to a button?","acceptedAnswer":{"@type":"Answer","text":"Install @foleyjs/core, add an attribute such as data-foley-press to the button, and call bind() once at startup. bind() covers markup rendered later too."}},
@@ -211,7 +211,7 @@ h3{font-family:var(--sfx);font-weight:400;font-size:28px;letter-spacing:.02em;li
 
 /* ============ cue board: a page of 7 tiers ============ */
 .board{display:grid;gap:var(--gut)}
-.cat{display:grid;grid-template-columns:190px repeat(4,minmax(0,1fr));gap:var(--gut)}
+.cat{display:grid;grid-template-columns:190px repeat(var(--n),minmax(0,1fr));gap:var(--gut)}
 .chip-row{display:contents}
 .cat-head{border:var(--line) solid var(--ink);padding:14px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--cc) 16%,var(--paper))}
 .cat-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
@@ -400,7 +400,7 @@ footer.site{margin-top:var(--gut);border-top:var(--line) solid var(--ink);paddin
 
 /* ============ responsive: shed, never wrap the frame ============ */
 @media (max-width:1180px){
-  .cat{grid-template-columns:150px repeat(4,minmax(0,1fr))}
+  .cat{grid-template-columns:150px repeat(var(--n),minmax(0,1fr))}
   .play-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:960px){
@@ -408,6 +408,7 @@ footer.site{margin-top:var(--gut);border-top:var(--line) solid var(--ink);paddin
   .stage{min-height:440px}
   .blk-head{grid-template-columns:minmax(0,1fr);gap:14px}
   .cat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chip:last-child:nth-child(odd){grid-column:1 / -1}
   .cat-head{grid-column:1 / -1;flex-direction:row;align-items:center;gap:10px}
   .cat-desc{margin:0 0 0 auto;text-align:right}
   .inspector{grid-template-columns:minmax(0,1fr)}
@@ -495,7 +496,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <section class="splash" aria-labelledby="hero-title">
     <div class="panel splash-copy">
       <h1 id="hero-title">UI sound effects, <span class="lit sfx">performed live.</span></h1>
-      <p class="lede">Comics had to draw the KA-CHUNK. Your buttons get to make it. Foley is a JavaScript library of <strong>28 cues</strong>, synthesized with Web Audio the moment someone clicks, types, or toggles. No audio files, no dependencies.</p>
+      <p class="lede">Comics had to draw the KA-CHUNK. Your buttons get to make it. Foley is a JavaScript library of <strong>30 cues</strong>, synthesized with Web Audio the moment someone clicks, types, or toggles. No audio files, no dependencies.</p>
       <div class="install"><code id="hero-cmd"><b>$</b> npm install @foleyjs/core</code><button class="copy-btn" data-copy="#hero-cmd">copy</button></div>
       <div class="cta-row">
         <a class="btn btn-primary" href="#start" data-foley-click="complete">Get started</a>
@@ -542,7 +543,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <!-- ============ CUE BOARD ============ -->
   <section class="block" id="cues" aria-labelledby="cues-title">
     <div class="blk-head">
-      <h2 class="blk" id="cues-title">28 cues in 7 families. Press any of them.</h2>
+      <h2 class="blk" id="cues-title">30 cues in 7 families. Press any of them.</h2>
       <p class="blk-sub">Each family has its own material: noise for touch, glides for motion, harmonics for news. Every cue has a key, so you can also just start typing.</p>
     </div>
 
@@ -559,7 +560,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             <button aria-pressed="false" data-theme="mechanical">Mechanical</button>
             <button aria-pressed="false" data-theme="glass">Glass</button>
           </div>
-          <span class="sub">Reshapes all 28 cues at once. Exports follow.</span>
+          <span class="sub">Reshapes all 30 cues at once. Exports follow.</span>
         </div>
         <div class="insp-toggles">
           <button class="pill-toggle" id="hover-toggle" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Play cues on hover</button>
@@ -597,7 +598,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
     <div class="board-tools">
       <button class="btn btn-sm" id="export-all"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Download all 28 (.zip)</button>
-      <button class="btn btn-sm" id="export-sprite" title="One WAV with all 28 cues plus a JSON offset map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Audio sprite</button>
+      <button class="btn btn-sm" id="export-sprite" title="One WAV with all 30 cues plus a JSON offset map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M3 13.5h10"/></svg> Audio sprite</button>
       <p class="board-note">Keyboard mode: <kbd>1</kbd>–<kbd>0</kbd>, <kbd>Q</kbd>–<kbd>P</kbd>, <kbd>A</kbd>–<kbd>K</kbd>. The download button on each cue saves a 16-bit .wav with your current transpose, space, and theme, ready for Figma, video, or a native app.</p>
     </div>
 
@@ -819,7 +820,7 @@ set({ volume: 0.7,          <span class="cm">// 0 – 1</span>
       space: 0.2,           <span class="cm">// reverb send</span>
       theme: <span class="st">"glass"</span> });    <span class="cm">// a name, or your sound set object</span>
 
-play(<span class="st">"complete"</span>);           <span class="cm">// any of the 28 cues</span>
+play(<span class="st">"complete"</span>);           <span class="cm">// any of the 30 cues</span>
 set({ theme: brandSet });   <span class="cm">// load your identity from the designer</span>
 play(<span class="st">"tick"</span>, { pitch: 4, volume: 0.3 });
 
@@ -871,7 +872,7 @@ app.use(FoleyPlugin, { theme: <span class="st">"soft"</span> });
     <div class="panel end-word" aria-hidden="true"><span class="cap end-cap">Next issue: your interface</span><span class="sfx" style="--len:8"><span>T</span><span>H</span><span>E</span>&nbsp;<span>E</span><span>N</span><span>D</span><span style="--v:.8">?</span></span></div>
     <div class="panel end-copy">
       <h2 id="end-title">That's the whole library.</h2>
-      <p>One module, 28 cues, and a designer for the sounds it doesn't have yet. Your interface has been miming long enough.</p>
+      <p>One module, 30 cues, and a designer for the sounds it doesn't have yet. Your interface has been miming long enough.</p>
       <div class="install"><code id="end-cmd"><b>$</b> npm install @foleyjs/core</code><button class="copy-btn" data-copy="#end-cmd">copy</button></div>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://usefoley.dev/docs.html">Read the docs</a>
@@ -1059,6 +1060,7 @@ document.querySelectorAll(".hero-pill").forEach((b) => {
       '<span class="cat-desc">' + fam.description + "</span></div>";
     const row = document.createElement("div");
     row.className = "chip-row";
+    sec.style.setProperty("--n", names.length);
     names.forEach((name) => {
       const c = cues[name];
       const b = document.createElement("div");
@@ -1070,7 +1072,7 @@ document.querySelectorAll(".hero-pill").forEach((b) => {
         '<kbd aria-hidden="true">' + c.key + '</kbd><span class="nm">' + name +
         '</span><canvas class="env" aria-hidden="true"></canvas><span class="ds">' + c.description + '</span></button>' +
         '<button type="button" class="dl" title="Download ' + name + ' as .wav" aria-label="Download ' + name + ' as WAV">' + ICON.dl + '</button>';
-      /* the board is the demo for localize: 28 chips across the viewport, so each
+      /* the board is the demo for localize: 30 chips across the viewport, so each
          one sounds from where it sits. panFor() is 0 unless the toggle is on. */
       const playBtn = b.querySelector(".chip-play");
       const dl = b.querySelector(".dl");

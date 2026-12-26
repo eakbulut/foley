@@ -4,9 +4,9 @@ export type CueName =
   | "tick" | "hover" | "glide" | "pop"
   | "press" | "release" | "tap" | "thock"
   | "on" | "off" | "switch" | "latch"
-  | "success" | "error" | "warning" | "denied"
+  | "success" | "error" | "warning" | "denied" | "delete"
   | "chime" | "ping" | "bell" | "bubble"
-  | "swoosh" | "whoosh" | "drop" | "rise"
+  | "swoosh" | "whoosh" | "drop" | "rise" | "undo"
   | "loading" | "ready" | "complete" | "sparkle";
 
 export type FamilyName =
@@ -90,7 +90,7 @@ export interface PlayEvent {
 /** Library version. */
 export declare const version: string;
 
-/** Metadata for all 28 cues, keyed by name. */
+/** Metadata for all 30 cues, keyed by name. */
 export declare const cues: Readonly<Record<CueName, Readonly<CueMeta>>>;
 
 /** The seven cue families. */
@@ -174,7 +174,7 @@ export declare function toBufferSpec(spec: Spec): Promise<AudioBuffer | null>;
 /** Render a custom spec to a 16-bit 44.1 kHz stereo WAV Blob (normalized first). */
 export declare function toWavSpec(spec: Spec): Promise<Blob | null>;
 
-/** Render all 28 cues into one audio sprite: a WAV Blob plus { name: { start, duration } } offsets in seconds. */
+/** Render all 30 cues into one audio sprite: a WAV Blob plus { name: { start, duration } } offsets in seconds. */
 export declare function toSprite(gap?: number): Promise<{ blob: Blob; map: Record<CueName, { start: number; duration: number }> }>;
 
 /** Resume/create the AudioContext. Call from a user gesture, or let play()/bind() handle it. */

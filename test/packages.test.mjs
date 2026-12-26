@@ -41,7 +41,7 @@ test("@foleyjs/react exports a working useFoley and re-exports the core", async 
   const mod = await import("../packages/react/src/index.js");
   assert.equal(typeof mod.useFoley, "function");
   assert.equal(typeof mod.play, "function", "core re-export missing");
-  assert.equal(Object.keys(mod.cues).length, 28);
+  assert.equal(Object.keys(mod.cues).length, 30);
 });
 
 test("@foleyjs/vue exports a well-formed directive and plugin", async () => {
