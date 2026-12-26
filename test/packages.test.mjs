@@ -52,16 +52,106 @@ test("@foleyjs/vue exports a well-formed directive and plugin", async () => {
   assert.equal(typeof mod.play, "function", "core re-export missing");
 });
 
-test("vue directive attaches and removes its listener", async () => {
-  const { vFoley } = await import("../packages/vue/src/index.js");
-  const events = [];
-  const el = {
-    addEventListener: (ev) => events.push(["add", ev]),
-    removeEventListener: (ev) => events.push(["remove", ev]),
+/* no DOM here: just enough of an element to record what the directive does to it */
+function fakeEl() {
+  const attrs = {}, listeners = {}, events = [];
+  return {
+    attrs, listeners, events,
+    setAttribute: (k, v) => { attrs[k] = v; },
+    removeAttribute: (k) => { delete attrs[k]; },
+    addEventListener: (ev, fn) => { events.push(["add", ev]); listeners[ev] = fn; },
+    removeEventListener: (ev, fn) => {
+      assert.equal(fn, listeners[ev], "removed a listener that was never added");
+      events.push(["remove", ev]); delete listeners[ev];
+    },
+    getRootNode: () => globalThis.document,
   };
-  vFoley.mounted(el, { value: "tick", arg: "hover" });
-  vFoley.unmounted(el);
-  assert.deepEqual(events, [["add", "pointerenter"], ["remove", "pointerenter"]]);
+}
+async function withVue(run) {
+  const mod = await import("../packages/vue/src/index.js");
+  const had = globalThis.document;
+  const binds = [];
+  globalThis.document = { nodeType: 9, addEventListener: (ev) => binds.push(ev) };
+  try { run(mod, binds); } finally {
+    if (had === undefined) delete globalThis.document; else globalThis.document = had;
+  }
+}
+/* Vue passes both vnodes; the previous binding is only reachable through them */
+function update(vFoley, el, old, next) {
+  vFoley.updated(el, next, { dirs: [next] }, { dirs: [old] });
+}
+
+test("vue directive attaches and removes its listener", () => withVue(({ vFoley }) => {
+  const el = fakeEl();
+  const binding = { value: "tick", arg: "dblclick" };
+  vFoley.mounted(el, binding);
+  assert.deepEqual(el.attrs, {}, "a raw DOM event must not invent an attribute");
+  vFoley.unmounted(el, binding);
+  assert.deepEqual(el.events, [["add", "dblclick"], ["remove", "dblclick"]]);
+}));
+
+test("vue directive hands every attribute bind() handles to bind()", () => withVue(({ vFoley }, binds) => {
+  const src = readFileSync(join(root, "src/foley.js"), "utf8");
+  const body = src.match(/export function bind\(root\) \{[\s\S]*?\n\}/)[0];
+  const args = new Set([...body.matchAll(/data-foley-(\w+)/g)].map((m) => m[1]));
+  assert.ok(args.size >= 6, "expected to find the attributes in bind()");
+  for (const arg of args) {
+    const el = fakeEl();
+    vFoley.mounted(el, { value: "pop", arg });
+    assert.deepEqual(el.attrs, { ["data-foley-" + arg]: "pop" });
+    vFoley.unmounted(el, { value: "pop", arg });
+    assert.deepEqual(el.attrs, {}, `v-foley:${arg} left its attribute behind`);
+    assert.deepEqual(el.events, [], `v-foley:${arg} must not add a second implementation`);
+  }
+  assert.ok(binds.includes("click"), "without the plugin, mounting must call bind()");
+}));
+
+test("vue directive defaults to click, and to the attribute's own cue", () => withVue(({ vFoley }) => {
+  const el = fakeEl();
+  vFoley.mounted(el, { value: undefined });
+  assert.deepEqual(el.attrs, { "data-foley-click": "" });
+}));
+
+test("vue directive follows value and argument changes", () => withVue(({ vFoley }) => {
+  const el = fakeEl();
+  const steps = [
+    { value: "tick", arg: "hover" },
+    { value: "pop", arg: "hover" },
+    { value: "pop", arg: "dblclick" },
+    { value: "bell", arg: "dblclick" },
+    { value: "bell", arg: "press" },
+  ];
+  vFoley.mounted(el, steps[0]);
+  update(vFoley, el, steps[0], steps[1]);
+  assert.deepEqual(el.attrs, { "data-foley-hover": "pop" });
+  update(vFoley, el, steps[1], steps[2]);
+  assert.deepEqual(el.attrs, {});
+  const first = el.listeners.dblclick;
+  update(vFoley, el, steps[2], { ...steps[2] });
+  assert.equal(el.listeners.dblclick, first, "an unrelated re-render must not re-wire");
+  update(vFoley, el, steps[2], steps[3]);
+  assert.notEqual(el.listeners.dblclick, first);
+  update(vFoley, el, steps[3], steps[4]);
+  assert.deepEqual(el.listeners, {});
+  assert.deepEqual(el.attrs, { "data-foley-press": "bell" });
+}));
+
+/* ---------- package docs and types ---------- */
+
+test("the React handle's types name exactly what useFoley returns", () => {
+  const js = readFileSync(join(root, "packages/react/src/index.js"), "utf8");
+  const dts = readFileSync(join(root, "packages/react/src/index.d.ts"), "utf8");
+  const returned = js.match(/useMemo\(\(\) => \(\{([^}]*)\}/)[1].match(/\w+/g);
+  const typed = [...dts.match(/Pick<typeof core,([^>]*)>/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(typed.sort(), returned.sort());
+});
+
+test("package READMEs cover observe()", () => {
+  for (const pkg of [reactPkg, vuePkg]) {
+    const readme = readFileSync(join(root, pkg.repository.directory, "README.md"), "utf8");
+    assert.ok(readme.includes("observe()"), pkg.name + " README never mentions observe()");
+    assert.ok(/initial render/i.test(readme), pkg.name + " README must say the initial render is silent");
+  }
 });
 
 /* ---------- demo stays honest about the packages ---------- */

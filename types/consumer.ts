@@ -61,6 +61,15 @@ playSpec(spec, { id: "custom", pan: 0.5 });
 // @ts-expect-error `f` is not on every layer kind - narrow on `kind` first
 spec[0].f = 880;
 
+/* the React handle is the core's functions, so it carries their return types and options */
+const same: Pick<typeof import("../src/foley.js"), keyof typeof foley> = foley;
+void same;
+const acme = { name: "Acme", cues: { success: getSpec("success") } };
+s({ theme: acme });
+useFoley({ theme: acme });
+const looping = p("loading", { loop: true });
+if (looping) looping.stop();
+
 async function exports_(): Promise<void> {
   const blob: Blob = await toWav("chime");
   const sprite = await toSprite(0.05);
@@ -79,6 +88,8 @@ p("not-a-cue");
 o("bogus", () => {});
 // @ts-expect-error ...and its settings
 s({ loudness: 1 });
+// @ts-expect-error ...and the hook's options
+useFoley({ theme: "vaporwave" });
 // @ts-expect-error unknown event name
 on("bogus", () => {});
 // @ts-expect-error PlayEvent.name is a string, not a number

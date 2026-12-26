@@ -1,25 +1,49 @@
 /* @foleyjs/vue — Vue 3 bindings for Foley */
-import { bind, play, set } from "@foleyjs/core";
+import { bind, panFor, play, set } from "@foleyjs/core";
+
+/* the attributes bind() handles. observe()'s are left out on purpose: v-foley:change
+   has always meant the native change event. */
+const BOUND = ["click", "hover", "press", "release", "toggle", "type"];
+
+function apply(el, { arg = "click", value }) {
+  if (BOUND.includes(arg)) { el.setAttribute("data-foley-" + arg, value || ""); return; }
+  clear(el, { arg });
+  const handler = () => play(value || "tap", { pan: panFor(el) });
+  (el._foley || (el._foley = {}))[arg] = handler;
+  el.addEventListener(arg, handler);
+}
+
+function clear(el, { arg = "click" }) {
+  if (BOUND.includes(arg)) { el.removeAttribute("data-foley-" + arg); return; }
+  if (!el._foley || !el._foley[arg]) return;
+  el.removeEventListener(arg, el._foley[arg]);
+  delete el._foley[arg];
+}
 
 /**
- * v-foley directive.
+ * v-foley directive. Writes the matching data-foley-* attribute and lets bind() play it.
  *
- *   <button v-foley="'success'">Save</button>       click → success
- *   <a v-foley:hover="'tick'">Docs</a>              pointerenter → tick
- *   <button v-foley:press="'thock'">Key</button>    pointerdown → thock
+ *   <button v-foley="'success'">Save</button>       data-foley-click="success"
+ *   <a v-foley:hover="'tick'">Docs</a>              data-foley-hover="tick"
+ *   <button v-foley:toggle :aria-pressed="on">      data-foley-toggle
+ *   <div v-foley:dblclick="'pop'">                  any other argument is a DOM event
  */
 export const vFoley = {
   mounted(el, binding) {
-    const cue = binding.value || "tap";
-    const arg = binding.arg || "click";
-    const event = { click: "click", hover: "pointerenter", press: "pointerdown", release: "pointerup" }[arg] || arg;
-    el._foleyHandler = () => play(cue);
-    el._foleyEvent = event;
-    el.addEventListener(event, el._foleyHandler);
+    apply(el, binding);
+    /* covers use without the plugin. Events are retargeted on their way out of a
+       shadow root, so a custom element's own root has to be the one bound. */
+    const root = el.getRootNode();
+    bind(root.nodeType === 11 && root.host ? root : document);
   },
-  unmounted(el) {
-    if (el._foleyHandler) el.removeEventListener(el._foleyEvent, el._foleyHandler);
+  updated(el, binding, vnode, prevVnode) {
+    /* v-foley:[arg] can change its argument; Vue only hands us the old value */
+    const old = prevVnode.dirs[vnode.dirs.indexOf(binding)];
+    if (old.arg === binding.arg && old.value === binding.value) return;
+    if (old.arg !== binding.arg) clear(el, old);
+    apply(el, binding);
   },
+  unmounted: clear,
 };
 
 /**

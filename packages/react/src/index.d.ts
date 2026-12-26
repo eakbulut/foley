@@ -1,19 +1,10 @@
-import type { CueName, Settings, PlayOptions, PlayEvent } from "@foleyjs/core";
+import type * as core from "@foleyjs/core";
 
-type OnFn = ((event: "play", cb: (e: PlayEvent) => void) => () => void) &
-  ((event: "unlock", cb: () => void) => () => void);
-
-export interface FoleyHandle {
-  play: (name: CueName, opts?: PlayOptions) => void;
-  set: (opts: Partial<Settings>) => void;
-  get: () => Settings;
-  toWav: (name: CueName) => Promise<Blob>;
-  toBuffer: (name: CueName) => Promise<AudioBuffer>;
-  on: OnFn;
-  bind: (root?: ParentNode) => void;
-}
+/** The core's own functions, picked rather than redeclared so the types cannot drift. */
+export type FoleyHandle = Pick<typeof core,
+  "play" | "set" | "get" | "toWav" | "toBuffer" | "on" | "bind">;
 
 /** Wires data-foley-* attributes on mount and applies initial settings. */
-export declare function useFoley(options?: Partial<Settings>): FoleyHandle;
+export declare function useFoley(options?: Parameters<typeof core.set>[0]): FoleyHandle;
 
 export * from "@foleyjs/core";
