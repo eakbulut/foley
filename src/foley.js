@@ -8,27 +8,46 @@
 export const version = "2.9.0";
 
 /* ---------------- engine ---------------- */
-const T = {
+let held;
+const waiting = new Set();
+
+/* A resume request isn't an unlock: it may fail, or wait for a later gesture.
+   Both the promise and statechange can report the same start. */
+function audioRunning() {
+  if (T.ctx.state !== "running") return;
+  if (!T._unlocked) { T._unlocked = true; emit("unlock", {}); }
+  for (const start of waiting) start();
+  if (held) held();
+}
+
+let T = {
   ctx: null, master: null, limiter: null, analyser: null, dry: null, verb: null, wet: null,
   settings: { volume: 0.7, transpose: 0, space: 0.22, muted: false, hover: true, theme: "default", duck: 1, localize: 0 },
-  _scale: 1, _cool: {}, _noise: null, _unlocked: false, _bus: null, _sendBus: null,
+  _random: Math.random, _scale: 1, _cool: {}, _noise: null, _unlocked: false, _bus: null, _sendBus: null,
+
+  level() { return this.settings.muted ? 0 : this.settings.volume * this.settings.duck; },
 
   applyGain() {
     if (!this.ctx) return;
-    const g = this.settings.muted ? 0 : this.settings.volume * this.settings.duck;
-    this.master.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02);
+    this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.02);
   },
 
   ensure() {
-    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
+    if (!this.ctx || this.ctx.state === "closed") {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.graph(new AC());
+      this.ctx.onstatechange = audioRunning;
+    }
+    if (this.ctx.state !== "running") {
+      this.ctx.resume().then(audioRunning, () => {}); /* try again on the next gesture */
+    } else if (!this._unlocked || held || waiting.size) audioRunning();
+  },
+
+  graph(ctx, offline) {
     this.ctx = ctx;
+    this._noise = null;
     this.master = ctx.createGain();
-    this.master.gain.value = this.settings.muted ? 0 : this.settings.volume;
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = 2048;
-    this.analyser.smoothingTimeConstant = 0.4;
+    this.master.gain.value = offline ? 1 : this.level();
     /* brick-wall safety: overlapping arpeggios and hover storms never clip */
     this.limiter = ctx.createDynamicsCompressor();
     this.limiter.threshold.value = -10;
@@ -37,8 +56,14 @@ const T = {
     this.limiter.attack.value = 0.002;
     this.limiter.release.value = 0.12;
     this.master.connect(this.limiter);
-    this.limiter.connect(this.analyser);
-    this.analyser.connect(ctx.destination);
+    if (offline) this.limiter.connect(ctx.destination);
+    else {
+      this.analyser = ctx.createAnalyser();
+      this.analyser.fftSize = 2048;
+      this.analyser.smoothingTimeConstant = 0.4;
+      this.limiter.connect(this.analyser);
+      this.analyser.connect(ctx.destination);
+    }
     this.dry = ctx.createGain();
     this.dry.connect(this.master);
     this.verb = ctx.createConvolver();
@@ -47,7 +72,6 @@ const T = {
     this.wet.gain.value = this.settings.space;
     this.verb.connect(this.wet);
     this.wet.connect(this.master);
-    if (!this._unlocked) { this._unlocked = true; emit("unlock", {}); }
   },
 
   makeIR(dur, decay) {
@@ -56,7 +80,7 @@ const T = {
     for (let ch = 0; ch < 2; ch++) {
       const d = buf.getChannelData(ch);
       for (let i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        d[i] = (this._random() * 2 - 1) * Math.pow(1 - i / len, decay);
       }
     }
     return buf;
@@ -67,7 +91,7 @@ const T = {
     const rate = this.ctx.sampleRate, len = rate;
     const buf = this.ctx.createBuffer(1, len, rate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) d[i] = this._random() * 2 - 1;
     this._noise = buf;
     return buf;
   },
@@ -117,7 +141,8 @@ function sanitizeTransform(c) {
     pitch: lim(c.pitch, 0.25, 4, 1), attack: lim(c.attack, 0.1, 6, 1), decay: lim(c.decay, 0.1, 6, 1),
     send: lim(c.send, 0, 3, 1), noiseLvl: lim(c.noiseLvl, 0, 3, 1), noiseF: lim(c.noiseF, 0.25, 4, 1),
     q: lim(c.q, 0.1, 6, 1), shimmer: !!c.shimmer,
-    wave: (c.wave && typeof c.wave === "object") ? c.wave : null,
+    wave: c.wave ? Object.fromEntries(Object.entries(c.wave).filter(([from, to]) =>
+      WAVES.includes(from) && WAVES.includes(to))) : null,
   };
 }
 
@@ -141,12 +166,12 @@ function tone(o) {
   g.gain.linearRampToValueAtTime(peak, t0 + a);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d);
   osc.connect(g);
-  g.connect(T._bus || T.dry);
+  g.connect(T._bus);
   const sendAmt = (o.send || 0) * th.send;
   if (sendAmt > 0.01) {
     const s = ctx.createGain();
     s.gain.value = sendAmt;
-    g.connect(s); s.connect(T._sendBus || T.verb);
+    g.connect(s); s.connect(T._sendBus);
   }
   osc.start(t0);
   osc.stop(t0 + a + d + 0.15);
@@ -169,12 +194,12 @@ function noise(o) {
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(peak, t0 + a);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d);
-  src.connect(fl); fl.connect(g); g.connect(T._bus || T.dry);
+  src.connect(fl); fl.connect(g); g.connect(T._bus);
   const sendAmt = (o.send || 0) * th.send;
   if (sendAmt > 0.01) {
     const s = ctx.createGain();
     s.gain.value = sendAmt;
-    g.connect(s); s.connect(T._sendBus || T.verb);
+    g.connect(s); s.connect(T._sendBus);
   }
   src.start(t0);
   src.stop(t0 + a + d + 0.1);
@@ -348,9 +373,12 @@ const CUES = {
 };
 
 /** Cue metadata: { family, key, description } per cue name. Specs stay behind getSpec(). */
-export const cues = Object.freeze(Object.fromEntries(
-  Object.entries(CUES).map(([n, c]) => [n, Object.freeze({ family: c.cat, key: c.key, description: c.ds })])
-));
+export const cues = /* @__PURE__ */ cueMetadata();
+function cueMetadata() {
+  return Object.freeze(Object.fromEntries(
+    Object.entries(CUES).map(([n, c]) => [n, Object.freeze({ family: c.cat, key: c.key, description: c.ds })])
+  ));
+}
 
 /** The seven cue families. */
 export const families = Object.freeze({
@@ -556,17 +584,10 @@ export function panFor(el) {
    is exactly what a background tab should still be allowed to do. setInterval keeps
    running either way, so the loop simply picks up again when the tab comes back. */
 function loopAudible() {
-  return !T.settings.muted && !(typeof document !== "undefined" && document.hidden);
+  return T.ctx.state === "running" && !T.settings.muted && !(typeof document !== "undefined" && document.hidden);
 }
 
-/* shared performance path: cooldown, humanization, loop, stop handle, emit */
-function perform(key, spec, opts, emitName, emitFamily) {
-  const nowMs = performance.now();
-  if (nowMs - (T._cool[key] || 0) < 60) return;
-  T._cool[key] = nowMs;
-  T.ensure();
-  opts = opts || {};
-  const ctx = T.ctx;
+function route(ctx, opts) {
   /* every performance gets its own bus, so it can be stopped without touching the rest */
   const bus = ctx.createGain();
   /* placement sits on the bus, not on the voices, so a looping cue's repetitions
@@ -591,33 +612,65 @@ function perform(key, spec, opts, emitName, emitFamily) {
      do. A tail that swings with the source reads as the walls moving, not the button. */
   const sendBus = ctx.createGain(); sendBus.connect(T.verb);
 
+  return { ctx, bus, sendBus, place };
+}
+
+function browser() { return typeof window !== "undefined" && typeof document !== "undefined"; }
+
+/* shared performance path: cooldown, humanization, loop, stop handle, emit */
+function perform(key, spec, opts, emitName, emitFamily) {
+  if (!browser()) return;
+  const nowMs = performance.now();
+  if (nowMs - T._cool[key] < 60) return; /* undefined on the very first play */
+  T._cool[key] = nowMs;
+  T.ensure();
+  opts = opts || {};
+  let path, iv;
+
   function once() {
-    const t0 = ctx.currentTime + 0.015;
+    /* A closed context takes its buses with it. */
+    if (!path || path.ctx !== T.ctx) path = route(T.ctx, opts);
     const prevT = T.settings.transpose;
     /* humanization: +/-30 cents and +/-8% level per performance - whole cue shifts together */
-    const drift = Math.random() * 0.6 - 0.3;
-    T.settings.transpose = prevT + (opts.pitch || 0) + drift;
-    T._scale = (opts.volume != null ? opts.volume : 1) * (0.92 + Math.random() * 0.16);
-    T._bus = bus; T._sendBus = sendBus;
-    runSpec(spec, t0);
-    T._bus = null; T._sendBus = null;
-    T._scale = 1;
-    T.settings.transpose = prevT;
+    try {
+      const drift = Math.random() * 0.6 - 0.3;
+      T.settings.transpose = prevT + (opts.pitch || 0) + drift;
+      T._scale = (opts.volume != null ? opts.volume : 1) * (0.92 + Math.random() * 0.16);
+      T._bus = path.bus; T._sendBus = path.sendBus;
+      runSpec(spec, T.ctx.currentTime + 0.015);
+    } finally {
+      T._bus = null; T._sendBus = null;
+      T._scale = 1;
+      T.settings.transpose = prevT;
+    }
   }
-  once();
 
-  let iv = null;
-  if (opts.loop) {
-    const period = ((opts.every != null ? opts.every : specDuration(spec)) + 0.06) * 1000;
-    iv = setInterval(() => { if (loopAudible()) once(); }, Math.max(80, period));
+  function start() {
+    waiting.delete(start);
+    if (held === start) {
+      held = null;
+      if (performance.now() - nowMs >= 1000) return;
+    }
+    once();
+    if (opts.loop) {
+      const period = ((opts.every != null ? opts.every : specDuration(spec)) + 0.06) * 1000;
+      iv = setInterval(() => { if (loopAudible()) once(); }, Math.max(80, period));
+    }
   }
+
+  /* Loops still matter when audio returns. Only the latest one-shot might. */
+  if (T.ctx.state === "running") start();
+  else if (opts.loop) waiting.add(start);
+  else held = start;
   emit("play", { name: emitName, family: emitFamily });
 
-  let stopped = false;
   return {
     stop() {
-      if (stopped) return;
-      stopped = true;
+      waiting.delete(start);
+      if (held === start) held = null;
+      if (!path) return;
+      const { ctx, bus, sendBus, place } = path;
+      path = null;
       if (iv) clearInterval(iv);
       const t = ctx.currentTime;
       bus.gain.setTargetAtTime(0, t, 0.02);
@@ -653,6 +706,7 @@ export function playSpec(spec, opts) {
     call this once at startup and never think about it again.
     With set({ localize }) nonzero, every cue is panned to its element's place on screen. */
 export function bind(root) {
+  if (!browser()) return;
   root = root || document;
   /* one delegated listener set per root. Binding both a subtree and the document
      would double-fire, but the 60ms cooldown swallows the duplicate. */
@@ -661,7 +715,10 @@ export function bind(root) {
 
   /* the nearest ancestor of the event target carrying this attribute, if any.
      Attribute names stay literal here so the docs guards can enumerate them. */
-  const hit = (e, sel) => (e.target && e.target.closest) ? e.target.closest(sel) : null;
+  const hit = (e, sel) => {
+    const el = e.target.closest && e.target.closest(sel);
+    return el && root.contains(el) ? el : null;
+  };
   const at = (el, attr, fallback, opts) =>
     play(el.getAttribute(attr) || fallback, Object.assign({ pan: panFor(el) }, opts));
 
@@ -677,9 +734,43 @@ export function bind(root) {
     const c = hit(e, "[data-foley-click]");
     if (c) at(c, "data-foley-click", "tap");
     const t = hit(e, "[data-foley-toggle]");   /* an element may carry both; both should sound */
-    if (t) play(t.getAttribute("aria-pressed") === "true" ? "on" : "off", { pan: panFor(t) });
+    if (!t) return;
+    /* A label click precedes the forwarded click on its control. Only the
+       latter sees the new checked state. */
+    const input = e.target;
+    const control = hit(e, "label")?.control;
+    if (control && input !== control) return;
+    const on = input.matches("input[type=checkbox],input[type=radio]") ? input.checked :
+      (t.getAttribute("aria-checked") ?? t.getAttribute("aria-pressed") ?? t.getAttribute("aria-expanded")) === "true";
+    play(on ? "on" : "off", { pan: panFor(t) });
   });
+
+  function activates(e) {
+    const k = e.key, el = e.target;
+    if ((k !== "Enter" && k !== " ") || e.repeat || e.ctrlKey || e.metaKey || e.altKey ||
+        !el.matches || el.isContentEditable || hit(e, ':disabled,[aria-disabled="true"],textarea,select')) return false;
+    if (el.matches("input") && !/^(button|submit|reset|image|checkbox|radio)$/.test(el.type)) return false;
+    if (el.matches("input[type=checkbox],input[type=radio],[role=checkbox],[role=radio],[role=switch]")) return k === " ";
+    if (el.matches("[role=button],[role=tab],[role=menuitem]")) return true;
+    if (el.matches("a[href],[role=link]")) return k === "Enter";
+    return el.matches("button,input,summary");
+  }
+
+  /* Enter can move focus (even outside root) before keyup. Remember the
+     original release target and clear it if the window loses the keyup. */
+  const keys = new Map();
+  window.addEventListener("blur", () => keys.clear());
+  document.addEventListener("keyup", (e) => {
+    const el = keys.get(e.key);
+    keys.delete(e.key);
+    if (el) at(el, "data-foley-release", "release");
+  }, true);
   root.addEventListener("keydown", (e) => {
+    if (activates(e)) {
+      keys.set(e.key, hit(e, "[data-foley-release]"));
+      const press = hit(e, "[data-foley-press]");
+      if (press) at(press, "data-foley-press", "press");
+    }
     const el = hit(e, "[data-foley-type]");
     if (!el) return;
     if (e.key === "Enter") { play("complete", { pan: panFor(el) }); return; }
@@ -706,10 +797,9 @@ export function bind(root) {
     if (el && T.settings.hover) at(el, "data-foley-hover", "tick");
   });
 
-  /* first gesture anywhere unlocks audio */
-  ["pointerdown", "keydown"].forEach((ev) =>
-    document.addEventListener(ev, () => T.ensure(), { once: true, capture: true })
-  );
+  /* Same capture listener across roots. A later gesture may need to
+     recover an interrupted context. */
+  for (const ev of ["pointerdown", "pointerup", "keydown"]) document.addEventListener(ev, unlock, true);
 }
 
 /* ---------------- observing the DOM itself ----------------
@@ -727,6 +817,7 @@ const STATE_ATTRS = ["aria-expanded", "aria-selected", "aria-checked", "aria-pre
     Only fires for changes after this call, so the initial render stays silent.
     Returns a function that stops observing; calling again on the same root is a no-op. */
 export function observe(root) {
+  if (!browser()) return () => {};
   root = root || document;
   if (root._fyObserve) return root._fyObserve;
   if (typeof MutationObserver === "undefined") return () => {}; /* SSR, old engines */
@@ -741,9 +832,20 @@ export function observe(root) {
   };
 
   const obs = new MutationObserver((records) => {
+    /* The next write's old value is this write's new value. Work backwards
+       to find it, then sound changes in their original order. */
+    const values = new Map(), changed = new Set();
+    for (let i = records.length - 1; i >= 0; i--) {
+      const r = records[i], el = r.target, name = r.attributeName;
+      if (!name || !el.hasAttribute("data-foley-change")) continue;
+      if (!values.has(el)) values.set(el, {});
+      const next = values.get(el);
+      if (r.oldValue !== (name in next ? next[name] : el.getAttribute(name))) changed.add(r);
+      next[name] = r.oldValue;
+    }
     for (const r of records) {
       if (r.type === "attributes") {
-        if (r.target.hasAttribute("data-foley-change")) {
+        if (changed.has(r)) {
           sound(r.target, "data-foley-change", "switch", panFor(r.target));
         }
         continue;
@@ -757,7 +859,7 @@ export function observe(root) {
     }
   });
   obs.observe(root === document ? document.documentElement : root, {
-    childList: true, subtree: true, attributes: true, attributeFilter: STATE_ATTRS,
+    childList: true, subtree: true, attributeOldValue: true, attributes: true, attributeFilter: STATE_ATTRS,
   });
 
   /* a list rendering 100 rows fires 100 enters; the 60ms per-cue cooldown in
@@ -771,24 +873,31 @@ export function observe(root) {
 
 function renderSpecOffline(spec) {
   const rate = 44100;
-  const off = new OfflineAudioContext(2, Math.ceil(rate * 2.8), rate);
-  /* temporarily point the engine at the offline graph; scheduling is synchronous */
-  const saved = { ctx: T.ctx, dry: T.dry, verb: T.verb, wet: T.wet, master: T.master, noise: T._noise };
-  T.ctx = off; T._noise = null;
-  T.master = off.createGain(); T.master.gain.value = 1;
-  const lim = off.createDynamicsCompressor();
-  lim.threshold.value = -10; lim.knee.value = 4; lim.ratio.value = 12;
-  lim.attack.value = 0.002; lim.release.value = 0.12;
-  T.master.connect(lim); lim.connect(off.destination);
-  T.dry = off.createGain(); T.dry.connect(T.master);
-  T.verb = off.createConvolver(); T.verb.buffer = T.makeIR(1.4, 3.2);
-  T.wet = off.createGain(); T.wet.gain.value = T.settings.space;
-  T.verb.connect(T.wet); T.wet.connect(T.master);
-  try { runSpec(spec, 0.03); }
-  finally {
-    T.ctx = saved.ctx; T.dry = saved.dry; T.verb = saved.verb;
-    T.wet = saved.wet; T.master = saved.master; T._noise = saved.noise;
+  /* Last grain + envelope, then allow 1.6s for the start offset (30ms),
+     voice stop (150ms), room (1.4s) and compressor lookahead. */
+  const end = Math.max(...spec.map((l) => l.at +
+    (l.kind === "cluster" ? (l.n - 1) * l.step + 0.004 * theme.attack : l.a * theme.attack) +
+    l.d * (l.kind === "noise" ? theme.decay * 0.7 + 0.3 : theme.decay)));
+  const off = new OfflineAudioContext(2, Math.ceil(rate * (end + 1.6)), rate);
+  /* Only synchronous scheduling borrows the engine. Even graph construction
+     can throw, so swap the whole thing back before starting the render. */
+  const live = T;
+  /* Chrome can sum three or more inputs in different orders. Mix in pairs
+     so floating-point rounding can't change a sample between renders. */
+  function input(key) {
+    const g = off.createGain();
+    g.connect(T[key]);
+    T[key] = g;
+    return g;
   }
+  try {
+    T = { ...live, _random: mulberry32(1),
+      get _bus() { return input("dry"); },
+      get _sendBus() { return input("verb"); },
+    };
+    T.graph(off, true);
+    runSpec(spec, 0.03);
+  } finally { T = live; }
   return off.startRendering();
 }
 

@@ -66,7 +66,7 @@ export interface Settings {
   /** Whether data-foley-hover elements play on pointerenter. Default true. */
   hover: boolean;
   /** Active sound theme name; "custom" when a ThemeTransform object was set. */
-  theme: ThemeName | "custom";
+  theme: ThemeName | "custom" | (string & {});
   /** Temporary attenuation multiplier (0-1), e.g. while a video plays. Default 1. */
   duck: number;
   /** Stereo spread for bind()'s cues, 0–1: each one pans to its element's place
@@ -82,8 +82,9 @@ export interface CueMeta {
 }
 
 export interface PlayEvent {
-  name: CueName;
-  family: FamilyName;
+  /** playSpec uses its id ("custom" by default) and has no family. */
+  name: CueName | (string & {});
+  family: FamilyName | null;
 }
 
 /** Library version. */
