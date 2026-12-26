@@ -25,11 +25,11 @@ The plugin registers the `v-foley` directive, applies your settings, and wires a
 
 ## The directive
 
-`v-foley:click`, `:hover`, `:press`, `:release`, `:toggle`, and `:type` write the matching `data-foley-*` attribute, with the same defaults. With no argument it means click. Any other argument is a DOM event name. Changing the value changes the cue.
+With no argument, `v-foley` plays on click. `:hover`, `:press`, `:release`, `:toggle`, and `:type` write the matching `data-foley-*` attribute, with the same defaults. Any other argument is a DOM event name. Changing the value changes the cue.
 
 `:toggle` reads the control's state after your click handler runs, so your code has to update it, as `on` does above.
 
-Those six play from a listener on the document, so `@click.stop` on the element silences its click cue. You can also register `vFoley` without the plugin; the first one mounted calls `bind()` for the whole page.
+The five attributes play from a listener on the document, so stopping their event silences them; `@pointerdown.stop` mutes `:press`. You can also register `vFoley` without the plugin. The first of the five to mount calls `bind()` for the whole page.
 
 ## Appearing and changing elements
 

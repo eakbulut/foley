@@ -700,6 +700,12 @@ export function playSpec(spec, opts) {
   return perform("spec:" + id, s, opts, id, null);
 }
 
+/* JSX serializes a bare attribute as "true", which means "the default", not a cue */
+function cueAt(el, attr, fallback) {
+  const name = el.getAttribute(attr);
+  return name && name !== "true" ? name : fallback;
+}
+
 /** Wire every data-foley-* attribute under root (default: document).
     Attributes: data-foley-hover, -press, -release, -click, -toggle, -type. Safe to call again.
     Delegated, so markup added later - modals, routes, list items - is covered too:
@@ -720,7 +726,7 @@ export function bind(root) {
     return el && root.contains(el) ? el : null;
   };
   const at = (el, attr, fallback, opts) =>
-    play(el.getAttribute(attr) || fallback, Object.assign({ pan: panFor(el) }, opts));
+    play(cueAt(el, attr, fallback), Object.assign({ pan: panFor(el) }, opts));
 
   root.addEventListener("pointerdown", (e) => {
     const el = hit(e, "[data-foley-press]");
@@ -757,18 +763,19 @@ export function bind(root) {
     return el.matches("button,input,summary");
   }
 
-  /* Enter can move focus (even outside root) before keyup. Remember the
-     original release target and clear it if the window loses the keyup. */
+  /* Enter can move focus (even outside root) or remove the button before keyup.
+     Remember the release cue and its place, and forget them if the window loses the keyup. */
   const keys = new Map();
   window.addEventListener("blur", () => keys.clear());
   document.addEventListener("keyup", (e) => {
-    const el = keys.get(e.key);
+    const release = keys.get(e.key);
     keys.delete(e.key);
-    if (el) at(el, "data-foley-release", "release");
+    if (release) play(release.cue, { pan: release.pan });
   }, true);
   root.addEventListener("keydown", (e) => {
     if (activates(e)) {
-      keys.set(e.key, hit(e, "[data-foley-release]"));
+      const rel = hit(e, "[data-foley-release]");
+      if (rel) keys.set(e.key, { cue: cueAt(rel, "data-foley-release", "release"), pan: panFor(rel) });
       const press = hit(e, "[data-foley-press]");
       if (press) at(press, "data-foley-press", "press");
     }
@@ -824,7 +831,7 @@ export function observe(root) {
   if (typeof MutationObserver === "undefined") return () => {}; /* SSR, old engines */
 
   const sound = (el, attr, fallback, pan) =>
-    play(el.getAttribute(attr) || fallback, { pan });
+    play(cueAt(el, attr, fallback), { pan });
   /* a subtree is reported by its root only, so the match may be nested inside */
   const each = (node, sel, fn) => {
     if (!node || node.nodeType !== 1) return; /* text nodes, comments */

@@ -28,15 +28,21 @@ function App() {
 
 ## Appearing and changing elements
 
-Call `observe()` once to sound elements that mount, unmount, or change state. It returns its own cleanup, and the initial render is silent.
+Call `observe()` once to sound elements that mount, unmount, or change state. Put it in a component that stays mounted, like the parent here: it returns its own cleanup, and the initial render is silent.
 
 ```jsx
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { observe } from "@foleyjs/react";
 
 function Toasts() {
+  const [saved, setSaved] = useState(false);
   useEffect(() => observe(), []);
-  return <div role="status" data-foley-enter="bubble" data-foley-exit="whoosh">Saved</div>;
+  return (
+    <div role="status">
+      <button onClick={() => setSaved(!saved)}>Save</button>
+      {saved && <p data-foley-enter="bubble" data-foley-exit="whoosh">Saved</p>}
+    </div>
+  );
 }
 ```
 

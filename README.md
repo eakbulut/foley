@@ -145,19 +145,19 @@ page, and most apps only want interaction sounds.
 import { play, bind, set, get, toWav, unlock, getAnalyser, on, cues, families, themes, version } from "@foleyjs/core";
 ```
 
-- **`play(name, { pitch?, volume?, loop?, every?, pan?, pos? })`** — play a cue; returns `{ stop() }`. With `loop: true` it repeats until stopped — ideal for loading states.
+- **`play(name, { pitch?, volume?, loop?, every?, pan?, pos? })`** — play a cue; returns `{ stop() }`, or `undefined` if the cue was skipped (unknown name, or repeated within 60ms). With `loop: true` it repeats until stopped — ideal for loading states.
 - **`bind(root?)`** — wire all `data-foley-*` attributes under `root` (default `document`). It never plays for elements outside `root`. Idempotent, and delegated: markup rendered later is covered without re-binding.
 - **`set({ volume?, transpose?, space?, muted?, hover?, theme?, duck?, localize? })`** — update global settings. `duck` (0–1) temporarily attenuates everything, e.g. while a video plays. `localize` (0–1) pans every bound cue to its element's place on screen. `theme` accepts a name or a custom transform object (`{ pitch, decay, send, ... }`).
 - **`observe(root?)`** — sound elements that appear, leave, or change state (`data-foley-enter` / `-exit` / `-change`) via one `MutationObserver`. Opt-in; returns a stop function.
 - **`panFor(el)`** — the pan `localize` would derive for an element, for your own `play()` calls.
 - **`get()`** — snapshot of current settings.
 - **`toBuffer(name)`** — `Promise<AudioBuffer>`: same offline render, raw — for envelope drawings, meters, or custom encoding.
-- **`getSpec(name)`** — a deep, editable copy of a built-in cue's layer spec.
+- **`getSpec(name)`** — a deep, editable copy of a cue's layer spec: the active sound set's version if it has one, otherwise the built-in.
 - **`playSpec(spec, { id?, pitch?, volume?, pan?, pos? })`** — play a custom spec; it is validated and clamped first.
 - **`toWavSpec(spec)` / `toBufferSpec(spec)`** — offline-render a custom spec.
 - **`normalizeSpec(spec)`** — the validator itself, for checking untrusted specs (max 8 layers, all params clamped).
 - **`toSprite(gap?)`** — all 28 cues in one WAV plus a `{ name: { start, duration } }` offset map, for game engines and audio-sprite players.
-- **`toWav(name)`** — `Promise<Blob>`: offline-render a cue to 16-bit 44.1 kHz stereo WAV, honoring transpose, space, and theme. Exports skip humanization, so the same cue and settings give the same file in the same browser, with the full tail.
+- **`toWav(name)`** — `Promise<Blob>`: offline-render a cue to 16-bit 44.1 kHz stereo WAV, honoring transpose, space, and theme. Exports skip humanization, so the same cue and settings give the same file in the same browser. Near-silence at the end is trimmed.
 - **`unlock()`** — resume/create the AudioContext from a user gesture.
 - **`getAnalyser()`** — the engine's `AnalyserNode` for scopes and meters, or `null` before unlock.
 - **`on("play" | "unlock", cb)`** — subscribe to engine events; returns an unsubscribe function. `"unlock"` fires once audio is actually running.
@@ -200,7 +200,7 @@ import { getSpec, playSpec, toWavSpec } from "@foleyjs/core";
 
 const mySound = getSpec("success");
 const last = mySound[2];
-if (last.kind === "tone") last.f = 880;   // raise the last note
+if (last?.kind === "tone") last.f = 880;   // raise the last note
 mySound.push({ kind: "noise", at: 0.2, filter: "highpass", f: 6000, f2: null,
                glide: 0.1, q: 1, a: 0.01, d: 0.2, peak: 0.05, send: 0.4 });
 playSpec(mySound);
@@ -274,8 +274,9 @@ export function toggleMute() {
 }
 ```
 
-In a server-rendered app, call `restoreMute()` from an effect or mount hook, never in server
-code, and read `get().muted` there too so the button's label matches during hydration.
+Call it before `bind()`, `app.use(FoleyPlugin)`, or your first render, so nothing sounds
+first. In Next.js, that means the top level of the client file that calls `useFoley()`. Only
+the button's label has to wait: read `get().muted` in an effect, so hydration matches.
 
 ## Framework packages
 

@@ -155,6 +155,23 @@ test("release follows the original key across focus changes and is cleared on bl
   assert.deepEqual(events, ["pop"]);
 });
 
+test("release keeps its cue when the button is removed before keyup", async (t) => {
+  const { f, events } = await setup(t);
+  f.bind();
+  const el = new Element("button", { "data-foley-release": "glide" }, document);
+  document.fire("keydown", el, { key: "Enter" });
+  delete el.attrs["data-foley-release"];
+  document.fire("keyup", document, { key: "Enter" });
+  assert.deepEqual(events, ["glide"]);
+});
+
+test('a bare JSX attribute, serialized as "true", plays the default cue', async (t) => {
+  const { f, events } = await setup(t);
+  f.bind();
+  document.fire("pointerdown", new Element("button", { "data-foley-press": "true" }, document));
+  assert.deepEqual(events, ["press"]);
+});
+
 test("chords, disabled controls and editing don't activate press or release", async (t) => {
   const { f, events } = await setup(t);
   f.bind();

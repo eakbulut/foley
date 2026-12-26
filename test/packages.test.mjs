@@ -80,6 +80,7 @@ async function withVue(run) {
 }
 /* Vue passes both vnodes; the previous binding is only reachable through them */
 function update(vFoley, el, old, next) {
+  vFoley.beforeUpdate(el, next, { dirs: [next] }, { dirs: [old] });
   vFoley.updated(el, next, { dirs: [next] }, { dirs: [old] });
 }
 
@@ -97,6 +98,7 @@ test("vue directive hands every attribute bind() handles to bind()", () => withV
   const body = src.match(/export function bind\(root\) \{[\s\S]*?\n\}/)[0];
   const args = new Set([...body.matchAll(/data-foley-(\w+)/g)].map((m) => m[1]));
   assert.ok(args.size >= 6, "expected to find the attributes in bind()");
+  args.delete("click"); /* listens on the element: @click.stop must not silence it */
   for (const arg of args) {
     const el = fakeEl();
     vFoley.mounted(el, { value: "pop", arg });
@@ -108,10 +110,22 @@ test("vue directive hands every attribute bind() handles to bind()", () => withV
   assert.ok(binds.includes("click"), "without the plugin, mounting must call bind()");
 }));
 
-test("vue directive defaults to click, and to the attribute's own cue", () => withVue(({ vFoley }) => {
+test("vue directive defaults to click, on the element itself", () => withVue(({ vFoley }, binds) => {
   const el = fakeEl();
   vFoley.mounted(el, { value: undefined });
-  assert.deepEqual(el.attrs, { "data-foley-click": "" });
+  assert.deepEqual(el.attrs, {});
+  assert.equal(el.listeners.click.cue, "tap");
+  assert.deepEqual(binds, [], "a click cue alone must not wire the whole page");
+}));
+
+test("vue directives can trade arguments in one update", () => withVue(({ vFoley }) => {
+  const el = fakeEl();
+  const old = [{ value: "ping", arg: "click" }, { value: "thock", arg: "press" }];
+  const next = [{ value: "ping", arg: "press" }, { value: "thock", arg: "click" }];
+  old.forEach((b) => vFoley.mounted(el, b));
+  for (const hook of ["beforeUpdate", "updated"]) next.forEach((b) => vFoley[hook](el, b, { dirs: next }, { dirs: old }));
+  assert.deepEqual(el.attrs, { "data-foley-press": "ping" });
+  assert.equal(el.listeners.click.cue, "thock");
 }));
 
 test("vue directive follows value and argument changes", () => withVue(({ vFoley }) => {
@@ -132,7 +146,8 @@ test("vue directive follows value and argument changes", () => withVue(({ vFoley
   update(vFoley, el, steps[2], { ...steps[2] });
   assert.equal(el.listeners.dblclick, first, "an unrelated re-render must not re-wire");
   update(vFoley, el, steps[2], steps[3]);
-  assert.notEqual(el.listeners.dblclick, first);
+  assert.equal(el.listeners.dblclick, first, "swapping listeners mid-event would drop the sound");
+  assert.equal(first.cue, "bell");
   update(vFoley, el, steps[3], steps[4]);
   assert.deepEqual(el.listeners, {});
   assert.deepEqual(el.attrs, { "data-foley-press": "bell" });

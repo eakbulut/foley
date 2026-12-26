@@ -148,9 +148,10 @@ the same value. Exports (`toWav`, `toSprite`) are always centered.
    autoplay cues on page load: before audio is allowed, only the latest one-shot is held,
    for under a second. `on("unlock", cb)` fires when audio is really running.
 5. Respect users: expose a mute (`set({ muted: true })`) in app settings. Foley does not
-   store it; use the README's "Remember a mute choice" recipe, from an effect or mount hook.
+   store it; use the README's "Remember a mute choice" recipe, and call `restoreMute()` in
+   client code before `bind()`, not in an effect: an early click would sound.
 6. WAV assets for native/video use: `const blob = await toWav("chime")`. Exports are
-   repeatable in the same browser and never cut off.
+   repeatable in the same browser; near-silence at the end is trimmed.
 7. `play()`, `playSpec()`, `bind()`, and `observe()` are no-ops during server rendering;
    do not wrap them in `typeof window` checks. `set()` still works there, and its state is
    shared by every request, so never apply per-user settings in server code.
